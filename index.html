@@ -1,0 +1,1026 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>小二數學 10 大概念互動學習館</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap');
+    body {
+      font-family: 'Noto Sans TC', sans-serif;
+      background-color: #f8fafc;
+    }
+    .concept-card {
+      transition: all 0.2s ease-in-out;
+    }
+    .concept-card:hover {
+      transform: translateY(-2px);
+    }
+    .grid-tape div {
+      transition: all 0.2s;
+    }
+    .transition-all-custom {
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    @keyframes pulse-glow {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.08); opacity: 0.9; }
+    }
+    .pulse-animation {
+      animation: pulse-glow 1.5s infinite ease-in-out;
+    }
+  </style>
+</head>
+<body class="text-slate-800 pb-12">
+
+  <!-- Header -->
+  <header class="bg-indigo-600 text-white py-6 px-4 shadow-md sticky top-0 z-50">
+    <div class="max-w-5xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
+      <div>
+        <h1 class="text-2xl font-bold flex items-center gap-2">
+          <i class="fa-solid fa-shapes text-yellow-300"></i> 小二數學 10 大概念圖像互動館
+        </h1>
+        <p class="text-indigo-100 text-sm mt-1">專為 Will 設計的直觀圖像與點擊探索工具</p>
+      </div>
+      <div class="flex gap-2 text-xs bg-indigo-700 p-2 rounded-lg">
+        <span class="px-2 py-1 bg-indigo-800 rounded font-bold text-yellow-300">適齡：小學二年級</span>
+        <span class="px-2 py-1 bg-indigo-800 rounded">點擊互動化學習</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 mt-8 space-y-8">
+
+    <!-- Concept 1: Decimals -->
+    <section class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden concept-card">
+      <div class="bg-sky-500 text-white px-6 py-3 font-bold flex justify-between items-center">
+        <span><i class="fa-solid fa-chart-bar mr-2"></i>概念一：小數與十分位 (0.1 與 0.5)</span>
+        <span class="text-xs bg-sky-600 px-2 py-1 rounded">長條圖（Tape Diagram）</span>
+      </div>
+      <div class="p-6">
+        <p class="text-slate-600 mb-4">點擊長條圖格數，觀察小數與金額的變化：</p>
+        
+        <!-- Interactive Tape Diagram -->
+        <div class="space-y-4">
+          <div id="tape-grid" class="grid grid-cols-10 border-2 border-slate-700 rounded-lg overflow-hidden h-14 bg-slate-100 cursor-pointer shadow-inner">
+            <!-- 10 cells generated dynamically -->
+          </div>
+          <div class="flex flex-wrap justify-between items-center bg-sky-50 p-4 rounded-lg border border-sky-100 gap-2">
+            <div>
+              <span class="text-sm text-slate-500">已選擇格數：</span>
+              <span id="tape-count" class="text-xl font-bold text-sky-600">1</span> / 10 格
+            </div>
+            <div>
+              <span class="text-sm text-slate-500">代表小數：</span>
+              <span id="tape-decimal" class="text-2xl font-bold text-indigo-600">0.1</span>
+            </div>
+            <div>
+              <span class="text-sm text-slate-500">代表貨幣：</span>
+              <span id="tape-money" class="text-xl font-bold text-emerald-600">1 角 (0.1 元)</span>
+            </div>
+          </div>
+        </div>
+        
+        <div class="mt-4 p-3 bg-amber-50 rounded-lg border border-amber-200 text-sm text-amber-800 flex items-start gap-2">
+          <i class="fa-solid fa-lightbulb text-amber-500 mt-1"></i>
+          <div><strong>解題口訣：</strong>1條切10格，1格是0.1（1角），5格剛好是半條0.5（5角），全滿就是整數1！</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Concept 2: Multiplication -->
+    <section class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden concept-card">
+      <div class="bg-indigo-500 text-white px-6 py-3 font-bold flex justify-between items-center">
+        <span><i class="fa-solid fa-table-cells mr-2"></i>概念二：乘法的本質 (3 × 4 = 12)</span>
+        <span class="text-xs bg-indigo-600 px-2 py-1 rounded">點陣圖（Array Model）</span>
+      </div>
+      <div class="p-6">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+          <div>
+            <p class="text-slate-600 mb-2">調整排數與每排數量：</p>
+            <div class="space-y-3">
+              <div>
+                <label class="text-sm font-medium">排數（行）：<span id="array-rows-val" class="font-bold text-indigo-600">3</span></label>
+                <input type="range" id="array-rows" min="1" max="5" value="3" class="w-full">
+              </div>
+              <div>
+                <label class="text-sm font-medium">每排數量（列）：<span id="array-cols-val" class="font-bold text-indigo-600">4</span></label>
+                <input type="range" id="array-cols" min="1" max="6" value="4" class="w-full">
+              </div>
+            </div>
+            <div class="mt-4 p-3 bg-indigo-50 rounded-lg border border-indigo-100">
+              <div class="text-sm text-slate-600">連加算式：<span id="array-addition" class="font-mono font-bold text-indigo-700">4 + 4 + 4 = 12</span></div>
+              <div class="text-lg font-bold text-indigo-900 mt-1">乘法算式：<span id="array-formula">3 × 4 = 12</span></div>
+            </div>
+          </div>
+          <div class="flex justify-center items-center min-h-[160px] bg-slate-50 p-4 rounded-xl border border-dashed border-slate-300">
+            <div id="array-container" class="flex flex-col gap-2">
+              <!-- Dots generated by JS -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Concept 3: Basic Division (EXACT COMBINATIONS ONLY, NO RANGE SLIDERS) -->
+    <section class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden concept-card">
+      <div class="bg-emerald-500 text-white px-6 py-3 font-bold flex justify-between items-center">
+        <span><i class="fa-solid fa-boxes-packing mr-2"></i>概念三：除法的本質（整除：平分法與包含法）</span>
+        <span class="text-xs bg-emerald-600 px-2 py-1 rounded">動態整除分組圖</span>
+      </div>
+      <div class="p-6">
+        <!-- Sub-concept Switcher Buttons -->
+        <div class="flex flex-wrap gap-3 mb-6">
+          <button id="div-mode-share" class="flex-1 py-2.5 px-4 bg-emerald-600 text-white rounded-lg text-sm font-bold shadow hover:bg-emerald-700 transition">
+            <i class="fa-solid fa-users mr-1.5"></i>子概念一：平分法 (求每人分得多少)
+          </button>
+          <button id="div-mode-group" class="flex-1 py-2.5 px-4 bg-slate-200 text-slate-700 rounded-lg text-sm font-bold hover:bg-slate-300 transition">
+            <i class="fa-solid fa-bag-shopping mr-1.5"></i>子概念二：包含法 (求可以裝成幾袋)
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+          <!-- Controls & Equation -->
+          <div class="space-y-4">
+            <p class="text-xs font-bold text-slate-500 uppercase tracking-wider">點選可以剛好平分的數量組合：</p>
+            
+            <div class="space-y-3">
+              <div>
+                <label class="text-xs font-bold text-emerald-800 block mb-1.5">1. 點選蘋果總數量 (被除數)：</label>
+                <div id="div-total-options" class="flex flex-wrap gap-2">
+                  <!-- Generated by JS (6, 8, 12, 15, 18, 20, 24) -->
+                </div>
+              </div>
+
+              <div>
+                <label class="text-xs font-bold text-emerald-800 block mb-1.5">
+                  <span id="div-divisor-label-text">2. 點選分給幾個人 (除數)：</span>
+                </label>
+                <div id="div-divisor-options" class="flex flex-wrap gap-2">
+                  <!-- Generated dynamically based on factors of chosen total -->
+                </div>
+              </div>
+            </div>
+
+            <div class="p-4 bg-emerald-50 rounded-xl border border-emerald-200">
+              <div class="text-xs text-slate-500">對應除法算式（剛好分完，沒有餘數）：</div>
+              <div id="div-formula" class="text-2xl font-extrabold text-emerald-900 font-mono my-1">12 ÷ 3 = 4</div>
+              <div id="div-result-detail" class="text-xs font-bold text-emerald-700 mt-1">每人分得：4 個蘋果</div>
+            </div>
+
+            <div class="p-3 bg-amber-50 rounded-lg border border-amber-200 text-xs text-amber-900 flex items-start gap-2">
+              <i class="fa-solid fa-lightbulb text-amber-500 mt-0.5"></i>
+              <div id="div-concept-tip">
+                <strong>平分法思考：</strong>已知總數（12個）與組數（3個人），求解「每人分得多少個」。
+              </div>
+            </div>
+          </div>
+
+          <!-- Visual Display Container -->
+          <div class="p-4 bg-slate-50 rounded-xl border border-dashed border-slate-300 min-h-[220px] flex flex-col justify-center items-center">
+            <div id="division-display" class="flex flex-wrap gap-3 justify-center items-center w-full">
+              <!-- Rendered dynamically by JS -->
+            </div>
+            <p id="division-desc" class="mt-3 text-xs text-slate-600 font-medium text-center bg-white px-3 py-1.5 rounded-lg border border-slate-200 shadow-sm">
+              把 12 個蘋果平分給 3 個人，每人得到 4 個蘋果。
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Concept 4: Division with Remainders -->
+    <section class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden concept-card">
+      <div class="bg-rose-500 text-white px-6 py-3 font-bold flex justify-between items-center">
+        <span><i class="fa-solid fa-basket-shopping mr-2"></i>概念四：有餘數的除法 (14 ÷ 3 = 4 ... 2)</span>
+        <span class="text-xs bg-rose-600 px-2 py-1 rounded">裝袋與剩下（Remainders）</span>
+      </div>
+      <div class="p-6">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+          <div class="space-y-4">
+            <p class="text-sm text-slate-600">調整總數量與每袋裝幾個：</p>
+            <div class="space-y-3">
+              <div>
+                <label class="text-xs font-bold text-rose-700">蘋果總數量 (被除數)：<span id="rem-total-val" class="font-bold text-rose-600 text-base">14</span> 個</label>
+                <input type="range" id="rem-total" min="8" max="18" value="14" class="w-full">
+              </div>
+              <div>
+                <label class="text-xs font-bold text-rose-700">每袋裝幾個 (除數)：<span id="rem-group-val" class="font-bold text-rose-600 text-base">3</span> 個/袋</label>
+                <input type="range" id="rem-group" min="2" max="5" value="3" class="w-full">
+              </div>
+            </div>
+
+            <div class="p-4 bg-rose-50 rounded-xl border border-rose-200">
+              <div class="text-xs text-slate-500">除法算式：</div>
+              <div id="rem-formula" class="text-xl font-extrabold text-rose-900 font-mono my-1">14 ÷ 3 = 4 ... 2</div>
+              <div class="grid grid-cols-2 gap-2 text-xs font-bold mt-2 pt-2 border-t border-rose-200">
+                <span class="text-emerald-700"><i class="fa-solid fa-bag-shopping mr-1"></i>商數 (袋數)：<span id="rem-quotient-text">4</span> 袋</span>
+                <span class="text-rose-700"><i class="fa-solid fa-apple-whole mr-1"></i>餘數 (剩下)：<span id="rem-remainder-text">2</span> 個</span>
+              </div>
+            </div>
+
+            <div class="p-3 bg-amber-50 rounded-lg border border-amber-200 text-xs text-amber-900 flex items-start gap-2">
+              <i class="fa-solid fa-triangle-exclamation text-amber-500 mt-0.5"></i>
+              <div>
+                <strong>核心規則：</strong>剩下的蘋果數量（餘數）一定要比每袋裝的數量（除數）小喔！<br>
+                <span id="rem-rule-check" class="font-bold text-emerald-700 block mt-1">餘數 (2) < 除數 (3) ✅ 滿足條件！</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Dynamic Visual Display -->
+          <div class="p-4 bg-slate-50 rounded-xl border border-dashed border-slate-300 min-h-[220px] flex flex-col justify-center items-center">
+            <div id="rem-display" class="flex flex-wrap gap-3 justify-center items-center w-full">
+              <!-- Dynamic bags and leftovers rendered via JS -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Concept 5: Interactive Money Exchange Piggy Bank -->
+    <section class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden concept-card">
+      <div class="bg-amber-500 text-white px-6 py-3 font-bold flex justify-between items-center">
+        <span><i class="fa-solid fa-coins mr-2"></i>概念五：貨幣換算 (1元 = 10角 = 100仙)</span>
+        <span class="text-xs bg-amber-600 px-2 py-1 rounded">動態硬幣換算器</span>
+      </div>
+      <div class="p-6">
+        <p class="text-slate-600 mb-4">點擊下方按鈕，選擇不同的硬幣組合，觀察怎樣湊成 1 元：</p>
+        
+        <div class="flex flex-wrap gap-2 mb-6 justify-center">
+          <button id="coin-mode-1" class="px-4 py-2 bg-amber-600 text-white rounded-lg text-sm font-bold shadow hover:bg-amber-700">1 個 1 元硬幣</button>
+          <button id="coin-mode-2" class="px-4 py-2 bg-slate-200 text-slate-700 rounded-lg text-sm font-bold hover:bg-slate-300">2 個 5 角硬幣 (5角+5角)</button>
+          <button id="coin-mode-10" class="px-4 py-2 bg-slate-200 text-slate-700 rounded-lg text-sm font-bold hover:bg-slate-300">10 個 1 角硬幣</button>
+        </div>
+
+        <div class="bg-amber-50 border border-amber-200 rounded-xl p-6 min-h-[160px] flex flex-col items-center justify-center text-center">
+          <div id="coin-visual-container" class="flex flex-wrap gap-2 justify-center items-center mb-4">
+            <!-- Dynamic coins generated here -->
+          </div>
+          <div class="bg-white px-6 py-3 rounded-lg border border-amber-200 shadow-sm">
+            <span class="text-sm text-slate-500">總金額：</span>
+            <span id="coin-sum-text" class="text-2xl font-bold text-amber-700">1 元</span>
+            <span id="coin-sub-text" class="text-xs text-slate-500 block mt-1">= 10 角 = 100 仙</span>
+          </div>
+        </div>
+
+        <div class="mt-4 p-3 bg-amber-50 rounded-lg border border-amber-200 text-xs text-amber-800 flex items-start gap-2">
+          <i class="fa-solid fa-lightbulb text-amber-500 mt-0.5"></i>
+          <div><strong>Will 的記憶小貼士：</strong>「1 個 1元」換成 5角要「2 個」；換成 1角要「10 個」！所以 1元 = 10角。</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Concept 6: Interactive Pizza Fraction Cutter -->
+    <section class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden concept-card">
+      <div class="bg-purple-600 text-white px-6 py-3 font-bold flex justify-between items-center">
+        <span><i class="fa-solid fa-pizza-slice mr-2"></i>概念六：分數的初步認識 (平分與分子分母)</span>
+        <span class="text-xs bg-purple-700 px-2 py-1 rounded">切披薩互動器</span>
+      </div>
+      <div class="p-6">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+          <div>
+            <p class="text-slate-600 text-sm mb-3">選擇披薩要切成幾等份：</p>
+            <div class="grid grid-cols-2 gap-2 mb-4">
+              <button id="frac-btn-2" class="py-2 bg-purple-600 text-white rounded-lg text-sm font-bold shadow">切成 2 份 (分母 2)</button>
+              <button id="frac-btn-3" class="py-2 bg-slate-200 text-slate-700 rounded-lg text-sm font-bold hover:bg-slate-300">切成 3 份 (分母 3)</button>
+              <button id="frac-btn-4" class="py-2 bg-slate-200 text-slate-700 rounded-lg text-sm font-bold hover:bg-slate-300">切成 4 份 (分母 4)</button>
+              <button id="frac-btn-8" class="py-2 bg-slate-200 text-slate-700 rounded-lg text-sm font-bold hover:bg-slate-300">切成 8 份 (分母 8)</button>
+            </div>
+            <p class="text-xs text-slate-500 mb-2">點擊披薩塊可以吃掉/選取披薩！</p>
+            <div class="p-3 bg-purple-50 border border-purple-100 rounded-lg text-center">
+              <span class="text-xs text-slate-500 block">目前選擇的分數：</span>
+              <div class="inline-flex flex-col items-center font-bold text-purple-900 my-1">
+                <span id="frac-num" class="text-lg border-b-2 border-purple-900 px-2">1</span>
+                <span id="frac-den" class="text-lg px-2">2</span>
+              </div>
+              <div id="frac-text" class="text-sm font-bold text-purple-700">二分之一 (1/2)</div>
+            </div>
+          </div>
+          
+          <div class="flex justify-center items-center p-4 bg-slate-50 rounded-xl border border-dashed border-slate-300 min-h-[200px]">
+            <svg id="pizza-svg" width="180" height="180" viewBox="-100 -100 200 200" class="cursor-pointer">
+              <!-- Rendered via JS -->
+            </svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Concept 7: Interactive Flower Clock -->
+    <section class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden concept-card">
+      <div class="bg-blue-600 text-white px-6 py-3 font-bold flex justify-between items-center">
+        <span><i class="fa-solid fa-clock mr-2"></i>概念七：時間與鐘面讀數 (5分一數花瓣鐘)</span>
+        <span class="text-xs bg-blue-700 px-2 py-1 rounded">點擊指針與花瓣</span>
+      </div>
+      <div class="p-6">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+          <div class="flex justify-center">
+            <!-- SVG Clock -->
+            <svg id="clock-svg" width="220" height="220" viewBox="-120 -120 240 240" class="select-none">
+              <!-- Outer Flower Petals / Minutes -->
+              <circle cx="0" cy="0" r="95" fill="#eff6ff" stroke="#3b82f6" stroke-width="3" />
+              <!-- Clock Face -->
+              <circle cx="0" cy="0" r="75" fill="#ffffff" stroke="#1d4ed8" stroke-width="2" />
+              
+              <!-- Hands -->
+              <line id="hour-hand" x1="0" y1="0" x2="0" y2="-40" stroke="#dc2626" stroke-width="6" stroke-linecap="round" class="transition-all-custom" />
+              <line id="minute-hand" x1="0" y1="0" x2="0" y2="-60" stroke="#2563eb" stroke-width="4" stroke-linecap="round" class="transition-all-custom" />
+              <circle cx="0" cy="0" r="5" fill="#1e3a8a" />
+            </svg>
+          </div>
+          <div class="space-y-3">
+            <p class="text-sm text-slate-600">調整時針與分針：</p>
+            <div>
+              <label class="text-xs font-bold text-rose-600">時針 (小時)：<span id="clock-hr-text">3</span> 時</label>
+              <input type="range" id="clock-hr-slider" min="1" max="12" value="3" class="w-full">
+            </div>
+            <div>
+              <label class="text-xs font-bold text-blue-600">分針 (5分一數)：<span id="clock-min-text">10</span> 分鐘 (指在數字 <span id="clock-num-text">2</span>)</label>
+              <input type="range" id="clock-min-slider" min="0" max="55" step="5" value="10" class="w-full">
+            </div>
+            <div class="p-4 bg-blue-50 border border-blue-200 rounded-xl text-center">
+              <div class="text-xs text-slate-500">目前時間顯示：</div>
+              <div id="clock-display-time" class="text-2xl font-bold text-blue-900 font-mono">03:10</div>
+              <div class="text-xs text-blue-700 mt-1 font-medium">分針指著 2 $\rightarrow$ 口訣：2 × 5 = 10 分鐘！</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Concept 8: Interactive Length Ruler -->
+    <section class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden concept-card">
+      <div class="bg-teal-600 text-white px-6 py-3 font-bold flex justify-between items-center">
+        <span><i class="fa-solid fa-ruler-horizontal mr-2"></i>概念八：長度概念 (1 米 = 100 厘米)</span>
+        <span class="text-xs bg-teal-700 px-2 py-1 rounded">長度伸縮直尺</span>
+      </div>
+      <div class="p-6">
+        <p class="text-sm text-slate-600 mb-3">拉動滑桿改變長度，看看厘米 (cm) 與米 (m) 的轉換：</p>
+        
+        <input type="range" id="ruler-slider" min="10" max="250" value="100" step="10" class="w-full mb-4">
+
+        <div class="p-4 bg-teal-50 border border-teal-200 rounded-xl space-y-4">
+          <div class="flex justify-between items-center">
+            <div>
+              <span class="text-xs text-slate-500">目前長度 (厘米)：</span>
+              <span id="ruler-cm-text" class="text-xl font-bold text-teal-800">100 cm</span>
+            </div>
+            <div class="text-right">
+              <span class="text-xs text-slate-500">相當於 (米)：</span>
+              <span id="ruler-m-text" class="text-xl font-bold text-indigo-700">1.0 m (1 米)</span>
+            </div>
+          </div>
+
+          <!-- Visual Bar Comparison -->
+          <div class="space-y-1">
+            <div class="text-xs font-bold text-teal-700">長度視覺比例（對比 1 米手臂）：</div>
+            <div class="w-full bg-slate-200 h-8 rounded-lg overflow-hidden relative flex items-center">
+              <div id="ruler-bar" class="bg-teal-500 h-full transition-all-custom flex items-center justify-end pr-2 text-white text-xs font-bold" style="width: 40%;">
+                <span id="ruler-bar-label">100 cm</span>
+              </div>
+              <!-- 1m mark line -->
+              <div class="absolute left-[40%] top-0 bottom-0 border-r-2 border-dashed border-rose-500"></div>
+            </div>
+            <div class="text-[10px] text-slate-400 flex justify-between">
+              <span>0 cm</span>
+              <span>100 cm (1米標準線)</span>
+              <span>250 cm</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Concept 9: Interactive Crocodile Angle Tool -->
+    <section class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden concept-card">
+      <div class="bg-orange-500 text-white px-6 py-3 font-bold flex justify-between items-center">
+        <span><i class="fa-solid fa-vector-square mr-2"></i>概念九：角與直角 (鱷魚張嘴看角度)</span>
+        <span class="text-xs bg-orange-600 px-2 py-1 rounded">角度張嘴模擬器</span>
+      </div>
+      <div class="p-6">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+          <div>
+            <p class="text-sm text-slate-600 mb-3">拉動按鈕讓鱷魚嘴巴張開或合攏：</p>
+            <input type="range" id="angle-slider" min="20" max="150" value="90" class="w-full mb-4">
+            
+            <div id="angle-info-card" class="p-4 bg-orange-50 border-2 border-orange-300 rounded-xl text-center space-y-1">
+              <span id="angle-type-tag" class="px-3 py-1 bg-orange-500 text-white rounded-full font-bold text-sm">直角 (= 90度)</span>
+              <div id="angle-deg-text" class="text-2xl font-bold text-orange-900 font-mono mt-2">90°</div>
+              <p id="angle-desc-text" class="text-xs text-slate-600">就像正方形的角落，平平整整！</p>
+            </div>
+          </div>
+
+          <div class="flex justify-center items-center p-4 bg-slate-50 rounded-xl border border-dashed border-slate-300 min-h-[180px]">
+            <svg id="angle-svg" width="180" height="180" viewBox="-90 -90 180 180">
+              <!-- Rays and Angle Arc generated by JS -->
+            </svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Concept 10: 3D Shape Exploder -->
+    <section class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden concept-card">
+      <div class="bg-cyan-600 text-white px-6 py-3 font-bold flex justify-between items-center">
+        <span><i class="fa-solid fa-cube mr-2"></i>概念十：2D 與 3D 圖形 (正方體 點、邊、面)</span>
+        <span class="text-xs bg-cyan-700 px-2 py-1 rounded">立體圖形點擊拆解</span>
+      </div>
+      <div class="p-6">
+        <p class="text-sm text-slate-600 mb-4">點擊下方按鈕高亮正方體的不同元素：</p>
+        
+        <div class="grid grid-cols-3 gap-2 mb-6">
+          <button id="cube-btn-faces" class="py-2.5 bg-cyan-600 text-white rounded-lg text-xs font-bold shadow hover:bg-cyan-700">看 6 個面 (Square Faces)</button>
+          <button id="cube-btn-edges" class="py-2.5 bg-slate-200 text-slate-700 rounded-lg text-xs font-bold hover:bg-slate-300">看 12 條邊 (Edges)</button>
+          <button id="cube-btn-vertices" class="py-2.5 bg-slate-200 text-slate-700 rounded-lg text-xs font-bold hover:bg-slate-300">看 8 個頂點 (Corners)</button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+          <div class="flex justify-center p-4 bg-cyan-50 rounded-xl border border-cyan-100 min-h-[180px] items-center">
+            <svg id="cube-svg" width="180" height="180" viewBox="0 0 200 200">
+              <!-- Interactive 3D Wireframe Cube generated by JS -->
+            </svg>
+          </div>
+
+          <div class="p-4 bg-slate-50 border border-slate-200 rounded-xl space-y-2">
+            <h4 id="cube-title" class="font-bold text-cyan-900 text-sm">6 個面 (Faces)</h4>
+            <p id="cube-detail" class="text-xs text-slate-600">正方體有 6 個大小完全相同的正方形面（就像一顆骰子的 6 個面）。</p>
+            <div class="pt-2 border-t text-xs font-bold text-cyan-800 flex justify-between">
+              <span>口訣記憶：</span>
+              <span>6 面、12 邊、8 頂點</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // Concept 1: Tape Diagram Logic
+    let tapeSelected = 1;
+    const tapeGrid = document.getElementById('tape-grid');
+    const tapeCount = document.getElementById('tape-count');
+    const tapeDecimal = document.getElementById('tape-decimal');
+    const tapeMoney = document.getElementById('tape-money');
+
+    function renderTape() {
+      tapeGrid.innerHTML = '';
+      for (let i = 1; i <= 10; i++) {
+        const cell = document.createElement('div');
+        cell.className = `flex items-center justify-center font-bold text-xs border-r last:border-r-0 border-slate-700 ${
+          i <= tapeSelected ? 'bg-sky-500 text-white' : 'bg-white text-slate-400'
+        }`;
+        cell.innerText = i;
+        cell.addEventListener('click', () => {
+          tapeSelected = i;
+          renderTape();
+        });
+        tapeGrid.appendChild(cell);
+      }
+      tapeCount.innerText = tapeSelected;
+      tapeDecimal.innerText = (tapeSelected / 10).toFixed(1);
+      tapeMoney.innerText = `${tapeSelected} 角 (${(tapeSelected / 10).toFixed(1)} 元)`;
+    }
+    renderTape();
+
+    // Concept 2: Array Model Logic
+    const rowsInput = document.getElementById('array-rows');
+    const colsInput = document.getElementById('array-cols');
+    const rowsVal = document.getElementById('array-rows-val');
+    const colsVal = document.getElementById('array-cols-val');
+    const arrayContainer = document.getElementById('array-container');
+    const arrayAddition = document.getElementById('array-addition');
+    const arrayFormula = document.getElementById('array-formula');
+
+    function renderArray() {
+      const r = parseInt(rowsInput.value);
+      const c = parseInt(colsInput.value);
+      rowsVal.innerText = r;
+      colsVal.innerText = c;
+
+      arrayContainer.innerHTML = '';
+      for (let i = 0; i < r; i++) {
+        const row = document.createElement('div');
+        row.className = 'flex gap-2';
+        for (let j = 0; j < c; j++) {
+          const dot = document.createElement('div');
+          dot.className = 'w-5 h-5 bg-indigo-500 rounded-full shadow-sm';
+          row.appendChild(dot);
+        }
+        arrayContainer.appendChild(row);
+      }
+
+      let addStr = Array(r).fill(c).join(' + ') + ` = ${r * c}`;
+      arrayAddition.innerText = addStr;
+      arrayFormula.innerText = `${r} × ${c} = ${r * c}`;
+    }
+
+    rowsInput.addEventListener('input', renderArray);
+    colsInput.addEventListener('input', renderArray);
+    renderArray();
+
+    // Concept 3: Basic Division Logic (ZERO REMAINDERS & NO RANGE SLIDER BARS)
+    let divMode = 'share'; // 'share' (平分法) or 'group' (包含法)
+    let currentTotal = 12;
+    let currentDivisor = 3;
+
+    const divTotals = [6, 8, 12, 15, 18, 20, 24];
+    const divFactorsMap = {
+      6: [2, 3],
+      8: [2, 4],
+      12: [2, 3, 4, 6],
+      15: [3, 5],
+      18: [2, 3, 6],
+      20: [2, 4, 5],
+      24: [2, 3, 4, 6]
+    };
+
+    const divModeShareBtn = document.getElementById('div-mode-share');
+    const divModeGroupBtn = document.getElementById('div-mode-group');
+    const divTotalOptionsContainer = document.getElementById('div-total-options');
+    const divDivisorOptionsContainer = document.getElementById('div-divisor-options');
+    const divDivisorLabelText = document.getElementById('div-divisor-label-text');
+    const divFormula = document.getElementById('div-formula');
+    const divResultDetail = document.getElementById('div-result-detail');
+    const divConceptTip = document.getElementById('div-concept-tip');
+    const divisionDisplay = document.getElementById('division-display');
+    const divisionDesc = document.getElementById('division-desc');
+
+    function renderBasicDivisionControls() {
+      // Ensure currentDivisor is a valid factor of currentTotal
+      const validFactors = divFactorsMap[currentTotal];
+      if (!validFactors.includes(currentDivisor)) {
+        currentDivisor = validFactors[0];
+      }
+
+      // Render Total Options
+      divTotalOptionsContainer.innerHTML = '';
+      divTotals.forEach(t => {
+        const btn = document.createElement('button');
+        const isActive = t === currentTotal;
+        btn.className = `px-3 py-1.5 rounded-lg text-xs font-bold transition ${
+          isActive 
+            ? 'bg-emerald-600 text-white shadow-sm ring-2 ring-emerald-600 ring-offset-1' 
+            : 'bg-slate-100 border border-slate-300 text-slate-700 hover:bg-slate-200'
+        }`;
+        btn.innerText = `${t} 個`;
+        btn.addEventListener('click', () => {
+          currentTotal = t;
+          renderBasicDivisionControls();
+        });
+        divTotalOptionsContainer.appendChild(btn);
+      });
+
+      // Render Divisor Options
+      divDivisorOptionsContainer.innerHTML = '';
+      divDivisorLabelText.innerText = divMode === 'share' 
+        ? '2. 點選分給幾個人 (除數)：' 
+        : '2. 點選每袋裝幾個 (除數)：';
+
+      validFactors.forEach(f => {
+        const btn = document.createElement('button');
+        const isActive = f === currentDivisor;
+        const unit = divMode === 'share' ? '人' : '個';
+        btn.className = `px-3 py-1.5 rounded-lg text-xs font-bold transition ${
+          isActive 
+            ? 'bg-emerald-600 text-white shadow-sm ring-2 ring-emerald-600 ring-offset-1' 
+            : 'bg-slate-100 border border-slate-300 text-slate-700 hover:bg-slate-200'
+        }`;
+        btn.innerText = `${f} ${unit}`;
+        btn.addEventListener('click', () => {
+          currentDivisor = f;
+          renderBasicDivisionControls();
+        });
+        divDivisorOptionsContainer.appendChild(btn);
+      });
+
+      // Render Equation & Visuals
+      const quotient = currentTotal / currentDivisor;
+      divisionDisplay.innerHTML = '';
+
+      if (divMode === 'share') {
+        // Equal Sharing
+        divFormula.innerText = `${currentTotal} ÷ ${currentDivisor} = ${quotient}`;
+        divResultDetail.innerText = `每人分得：${quotient} 個蘋果 (剛好分完)`;
+        divConceptTip.innerHTML = `<strong>平分法思考：</strong>已知蘋果總數（${currentTotal}個）與分給的人數（${currentDivisor}人），求解「每人分得多少個」。`;
+        divisionDesc.innerText = `把 ${currentTotal} 個蘋果平均分給 ${currentDivisor} 個人，每人得到的數量是 ${quotient} 個。`;
+
+        const personNames = ['人 A', '人 B', '人 C', '人 D', '人 E', '人 F'];
+        for (let i = 0; i < currentDivisor; i++) {
+          const personCard = document.createElement('div');
+          personCard.className = 'p-3 bg-white border border-emerald-300 rounded-xl text-center shadow-sm flex flex-col items-center gap-1.5 min-w-[85px]';
+          
+          let dotsHtml = `<div class="text-xs font-bold text-emerald-800 flex items-center gap-1"><i class="fa-solid fa-user text-emerald-600"></i>${personNames[i]}</div><div class="flex gap-1 flex-wrap justify-center max-w-[85px]">`;
+          for (let j = 0; j < quotient; j++) {
+            dotsHtml += `<div class="w-5 h-5 text-rose-500 flex items-center justify-center text-sm" title="分得的蘋果"><i class="fa-solid fa-apple-whole"></i></div>`;
+          }
+          dotsHtml += `</div>`;
+          personCard.innerHTML = dotsHtml;
+          divisionDisplay.appendChild(personCard);
+        }
+
+      } else {
+        // Grouping
+        divFormula.innerText = `${currentTotal} ÷ ${currentDivisor} = ${quotient}`;
+        divResultDetail.innerText = `一共可以裝成：${quotient} 袋 (剛好裝滿)`;
+        divConceptTip.innerHTML = `<strong>包含法思考：</strong>已知蘋果總數（${currentTotal}個）與每袋包裝數（${currentDivisor}個），求解「可以裝成幾袋」。`;
+        divisionDesc.innerText = `${currentTotal} 個蘋果，每 ${currentDivisor} 個裝成 1 袋，一共可以裝成 ${quotient} 袋。`;
+
+        for (let i = 0; i < quotient; i++) {
+          const bagCard = document.createElement('div');
+          bagCard.className = 'p-2.5 border-2 border-dashed border-emerald-500 bg-white rounded-xl flex flex-col items-center gap-1 shadow-sm';
+          
+          let dotsHtml = `<div class="text-[11px] font-bold text-emerald-800 flex items-center gap-1"><i class="fa-solid fa-bag-shopping text-emerald-600"></i>第 ${i + 1} 袋</div><div class="flex gap-1 flex-wrap justify-center max-w-[95px]">`;
+          for (let j = 0; j < currentDivisor; j++) {
+            dotsHtml += `<div class="w-5 h-5 text-rose-500 flex items-center justify-center text-sm"><i class="fa-solid fa-apple-whole"></i></div>`;
+          }
+          dotsHtml += `</div>`;
+          bagCard.innerHTML = dotsHtml;
+          divisionDisplay.appendChild(bagCard);
+        }
+      }
+    }
+
+    divModeShareBtn.addEventListener('click', () => {
+      divMode = 'share';
+      divModeShareBtn.className = "flex-1 py-2.5 px-4 bg-emerald-600 text-white rounded-lg text-sm font-bold shadow hover:bg-emerald-700 transition";
+      divModeGroupBtn.className = "flex-1 py-2.5 px-4 bg-slate-200 text-slate-700 rounded-lg text-sm font-bold hover:bg-slate-300 transition";
+      renderBasicDivisionControls();
+    });
+
+    divModeGroupBtn.addEventListener('click', () => {
+      divMode = 'group';
+      divModeGroupBtn.className = "flex-1 py-2.5 px-4 bg-emerald-600 text-white rounded-lg text-sm font-bold shadow hover:bg-emerald-700 transition";
+      divModeShareBtn.className = "flex-1 py-2.5 px-4 bg-slate-200 text-slate-700 rounded-lg text-sm font-bold hover:bg-slate-300 transition";
+      renderBasicDivisionControls();
+    });
+
+    renderBasicDivisionControls();
+
+    // Concept 4: Division with Remainders Logic
+    const remTotalInput = document.getElementById('rem-total');
+    const remGroupInput = document.getElementById('rem-group');
+    const remTotalVal = document.getElementById('rem-total-val');
+    const remGroupVal = document.getElementById('rem-group-val');
+    const remDisplay = document.getElementById('rem-display');
+    const remFormula = document.getElementById('rem-formula');
+    const remQuotientText = document.getElementById('rem-quotient-text');
+    const remRemainderText = document.getElementById('rem-remainder-text');
+    const remRuleCheck = document.getElementById('rem-rule-check');
+
+    function renderRemainders() {
+      const total = parseInt(remTotalInput.value);
+      const group = parseInt(remGroupInput.value);
+
+      remTotalVal.innerText = total;
+      remGroupVal.innerText = group;
+
+      const quotient = Math.floor(total / group);
+      const remainder = total % group;
+
+      remQuotientText.innerText = quotient;
+      remRemainderText.innerText = remainder;
+
+      if (remainder === 0) {
+        remFormula.innerText = `${total} ÷ ${group} = ${quotient} (剛好裝滿，沒有剩下)`;
+      } else {
+        remFormula.innerText = `${total} ÷ ${group} = ${quotient} ... ${remainder}`;
+      }
+
+      // Visual bag rendering
+      remDisplay.innerHTML = '';
+
+      // Full bags
+      for (let i = 0; i < quotient; i++) {
+        const bag = document.createElement('div');
+        bag.className = 'p-3 bg-white border-2 border-dashed border-emerald-500 rounded-xl flex flex-col items-center gap-1.5 shadow-sm';
+        
+        let dotsHtml = `<div class="text-[10px] font-bold text-emerald-700">第 ${i + 1} 袋</div><div class="flex gap-1.5 flex-wrap justify-center max-w-[100px]">`;
+        for (let j = 0; j < group; j++) {
+          dotsHtml += `<div class="w-5 h-5 text-emerald-600 flex items-center justify-center text-base" title="裝滿的蘋果"><i class="fa-solid fa-apple-whole"></i></div>`;
+        }
+        dotsHtml += `</div>`;
+        bag.innerHTML = dotsHtml;
+        remDisplay.appendChild(bag);
+      }
+
+      // Leftovers
+      if (remainder > 0) {
+        const leftoverBag = document.createElement('div');
+        leftoverBag.className = 'p-3 bg-rose-100 border-2 border-rose-500 rounded-xl flex flex-col items-center gap-1.5 shadow-md pulse-animation';
+        
+        let dotsHtml = `<div class="text-[10px] font-bold text-rose-700">剩下 (不夠裝 1 袋)</div><div class="flex gap-1.5 flex-wrap justify-center max-w-[100px]">`;
+        for (let j = 0; j < remainder; j++) {
+          dotsHtml += `<div class="w-5 h-5 text-rose-600 flex items-center justify-center text-base" title="剩下的蘋果"><i class="fa-solid fa-apple-whole"></i></div>`;
+        }
+        dotsHtml += `</div>`;
+        leftoverBag.innerHTML = dotsHtml;
+        remDisplay.appendChild(leftoverBag);
+      }
+
+      if (remainder < group) {
+        remRuleCheck.className = "font-bold text-emerald-700 block mt-1";
+        remRuleCheck.innerText = `餘數 (${remainder}) < 除數 (${group}) ✅ 滿足條件！`;
+      } else {
+        remRuleCheck.className = "font-bold text-rose-700 block mt-1";
+        remRuleCheck.innerText = `餘數 (${remainder}) >= 除數 (${group}) ❌ 仍可再裝袋！`;
+      }
+    }
+
+    remTotalInput.addEventListener('input', renderRemainders);
+    remGroupInput.addEventListener('input', renderRemainders);
+    renderRemainders();
+
+    // Concept 5: Money Switcher Logic
+    const coinMode1 = document.getElementById('coin-mode-1');
+    const coinMode2 = document.getElementById('coin-mode-2');
+    const coinMode10 = document.getElementById('coin-mode-10');
+    const coinVisual = document.getElementById('coin-visual-container');
+    const coinSumText = document.getElementById('coin-sum-text');
+    const coinSubText = document.getElementById('coin-sub-text');
+
+    function setCoinMode(mode) {
+      coinMode1.className = "px-4 py-2 bg-slate-200 text-slate-700 rounded-lg text-sm font-bold hover:bg-slate-300";
+      coinMode2.className = "px-4 py-2 bg-slate-200 text-slate-700 rounded-lg text-sm font-bold hover:bg-slate-300";
+      coinMode10.className = "px-4 py-2 bg-slate-200 text-slate-700 rounded-lg text-sm font-bold hover:bg-slate-300";
+
+      coinVisual.innerHTML = '';
+      if (mode === 1) {
+        coinMode1.className = "px-4 py-2 bg-amber-600 text-white rounded-lg text-sm font-bold shadow hover:bg-amber-700";
+        coinVisual.innerHTML = `<div class="w-16 h-16 rounded-full bg-amber-400 border-4 border-amber-600 flex items-center justify-center font-bold text-amber-900 text-xl shadow-md">1元</div>`;
+        coinSumText.innerText = "1 元";
+        coinSubText.innerText = "= 10 角 = 100 仙";
+      } else if (mode === 2) {
+        coinMode2.className = "px-4 py-2 bg-amber-600 text-white rounded-lg text-sm font-bold shadow hover:bg-amber-700";
+        coinVisual.innerHTML = `
+          <div class="w-14 h-14 rounded-full bg-amber-300 border-4 border-amber-500 flex items-center justify-center font-bold text-amber-900 text-base shadow">5角</div>
+          <span class="text-xl font-bold text-amber-600">+</span>
+          <div class="w-14 h-14 rounded-full bg-amber-300 border-4 border-amber-500 flex items-center justify-center font-bold text-amber-900 text-base shadow">5角</div>
+        `;
+        coinSumText.innerText = "2 個 5 角 = 10 角";
+        coinSubText.innerText = "= 1 元";
+      } else if (mode === 10) {
+        coinMode10.className = "px-4 py-2 bg-amber-600 text-white rounded-lg text-sm font-bold shadow hover:bg-amber-700";
+        let coins = '';
+        for (let i = 0; i < 10; i++) {
+          coins += `<div class="w-9 h-9 rounded-full bg-slate-200 border-2 border-slate-400 flex items-center justify-center font-bold text-slate-700 text-xs shadow-sm">1角</div>`;
+        }
+        coinVisual.innerHTML = coins;
+        coinSumText.innerText = "10 個 1 角 = 10 角";
+        coinSubText.innerText = "= 1 元";
+      }
+    }
+
+    coinMode1.addEventListener('click', () => setCoinMode(1));
+    coinMode2.addEventListener('click', () => setCoinMode(2));
+    coinMode10.addEventListener('click', () => setCoinMode(10));
+    setCoinMode(1);
+
+    // Concept 6: Pizza Slice Logic
+    let currentSlices = 2;
+    let selectedSlice = 1;
+    const pizzaSvg = document.getElementById('pizza-svg');
+    const fracNum = document.getElementById('frac-num');
+    const fracDen = document.getElementById('frac-den');
+    const fracText = document.getElementById('frac-text');
+
+    const fracNames = {
+      2: { 1: "二分之一 (1/2)", 2: "二分之二 (即 1 個整體)" },
+      3: { 1: "三分之一 (1/3)", 2: "三分之二 (2/3)", 3: "三分之三 (即 1)" },
+      4: { 1: "四分之一 (1/4)", 2: "四分之二 (即 1/2)", 3: "四分之三 (3/4)", 4: "四分之四 (即 1)" },
+      8: { 1: "八分之一", 2: "八分之二", 3: "八分之三", 4: "八分之四 (一半)", 5: "八分之五", 6: "八分之六", 7: "八分之七", 8: "八分之八 (即 1)" }
+    };
+
+    function renderPizza(den) {
+      currentSlices = den;
+      if (selectedSlice > den) selectedSlice = 1;
+      
+      pizzaSvg.innerHTML = '';
+      const r = 80;
+      
+      for (let i = 0; i < den; i++) {
+        const startAngle = (i * 2 * Math.PI) / den - Math.PI / 2;
+        const endAngle = ((i + 1) * 2 * Math.PI) / den - Math.PI / 2;
+        
+        const x1 = r * Math.cos(startAngle);
+        const y1 = r * Math.sin(startAngle);
+        const x2 = r * Math.cos(endAngle);
+        const y2 = r * Math.sin(endAngle);
+        
+        const largeArc = (endAngle - startAngle) > Math.PI ? 1 : 0;
+        const pathData = `M 0 0 L ${x1} ${y1} A ${r} ${r} 0 ${largeArc} 1 ${x2} ${y2} Z`;
+        
+        const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        path.setAttribute("d", pathData);
+        path.setAttribute("fill", i < selectedSlice ? "#a855f7" : "#ffffff");
+        path.setAttribute("stroke", "#4c1d95");
+        path.setAttribute("stroke-width", "2");
+        path.style.transition = "all 0.2s";
+        
+        path.addEventListener('click', () => {
+          selectedSlice = i + 1;
+          renderPizza(currentSlices);
+        });
+        
+        pizzaSvg.appendChild(path);
+      }
+      
+      fracNum.innerText = selectedSlice;
+      fracDen.innerText = den;
+      fracText.innerText = fracNames[den][selectedSlice] || `${selectedSlice}/${den}`;
+    }
+
+    document.getElementById('frac-btn-2').addEventListener('click', (e) => {
+      resetFracBtns(e.target); renderPizza(2);
+    });
+    document.getElementById('frac-btn-3').addEventListener('click', (e) => {
+      resetFracBtns(e.target); renderPizza(3);
+    });
+    document.getElementById('frac-btn-4').addEventListener('click', (e) => {
+      resetFracBtns(e.target); renderPizza(4);
+    });
+    document.getElementById('frac-btn-8').addEventListener('click', (e) => {
+      resetFracBtns(e.target); renderPizza(8);
+    });
+
+    function resetFracBtns(activeBtn) {
+      ['frac-btn-2', 'frac-btn-3', 'frac-btn-4', 'frac-btn-8'].forEach(id => {
+        document.getElementById(id).className = "py-2 bg-slate-200 text-slate-700 rounded-lg text-sm font-bold hover:bg-slate-300";
+      });
+      activeBtn.className = "py-2 bg-purple-600 text-white rounded-lg text-sm font-bold shadow";
+    }
+
+    renderPizza(2);
+
+    // Concept 7: Clock Logic
+    const clockHrSlider = document.getElementById('clock-hr-slider');
+    const clockMinSlider = document.getElementById('clock-min-slider');
+    const clockHrText = document.getElementById('clock-hr-text');
+    const clockMinText = document.getElementById('clock-min-text');
+    const clockNumText = document.getElementById('clock-num-text');
+    const clockDisplayTime = document.getElementById('clock-display-time');
+    const hourHand = document.getElementById('hour-hand');
+    const minuteHand = document.getElementById('minute-hand');
+
+    function updateClock() {
+      const hr = parseInt(clockHrSlider.value);
+      const min = parseInt(clockMinSlider.value);
+
+      clockHrText.innerText = hr;
+      clockMinText.innerText = min;
+      clockNumText.innerText = min / 5 === 0 ? 12 : min / 5;
+
+      const formattedHr = hr < 10 ? '0' + hr : hr;
+      const formattedMin = min < 10 ? '0' + min : min;
+      clockDisplayTime.innerText = `${formattedHr}:${formattedMin}`;
+
+      // Angle calculations
+      const minAngle = (min / 60) * 360;
+      const hrAngle = ((hr % 12) / 12) * 360 + (min / 60) * 30;
+
+      minuteHand.setAttribute('transform', `rotate(${minAngle})`);
+      hourHand.setAttribute('transform', `rotate(${hrAngle})`);
+    }
+
+    clockHrSlider.addEventListener('input', updateClock);
+    clockMinSlider.addEventListener('input', updateClock);
+    updateClock();
+
+    // Concept 8: Ruler Logic
+    const rulerSlider = document.getElementById('ruler-slider');
+    const rulerCmText = document.getElementById('ruler-cm-text');
+    const rulerMText = document.getElementById('ruler-m-text');
+    const rulerBar = document.getElementById('ruler-bar');
+    const rulerBarLabel = document.getElementById('ruler-bar-label');
+
+    rulerSlider.addEventListener('input', () => {
+      const cm = parseInt(rulerSlider.value);
+      const m = (cm / 100).toFixed(2);
+
+      rulerCmText.innerText = `${cm} cm`;
+      rulerMText.innerText = `${m} m`;
+
+      const pct = (cm / 250) * 100;
+      rulerBar.style.width = `${pct}%`;
+      rulerBarLabel.innerText = `${cm} cm`;
+    });
+
+    // Concept 9: Angle Crocodile Logic
+    const angleSlider = document.getElementById('angle-slider');
+    const angleSvg = document.getElementById('angle-svg');
+    const angleTypeTag = document.getElementById('angle-type-tag');
+    const angleDegText = document.getElementById('angle-deg-text');
+    const angleDescText = document.getElementById('angle-desc-text');
+
+    function updateAngle() {
+      const deg = parseInt(angleSlider.value);
+      angleDegText.innerText = `${deg}°`;
+
+      if (deg < 90) {
+        angleTypeTag.className = "px-3 py-1 bg-amber-500 text-white rounded-full font-bold text-sm";
+        angleTypeTag.innerText = "銳角 (< 90度)";
+        angleDescText.innerText = "嘴巴小小的，比正方形的角還要小！";
+      } else if (deg === 90) {
+        angleTypeTag.className = "px-3 py-1 bg-orange-500 text-white rounded-full font-bold text-sm";
+        angleTypeTag.innerText = "直角 (= 90度)";
+        angleDescText.innerText = "就像正方形的角落，平平整整！";
+      } else {
+        angleTypeTag.className = "px-3 py-1 bg-rose-500 text-white rounded-full font-bold text-sm";
+        angleTypeTag.innerText = "鈍角 (> 90度)";
+        angleDescText.innerText = "嘴巴張得大大的，比正方形的角還要大！";
+      }
+
+      // Draw Angle Rays
+      const rad = (deg * Math.PI) / 180;
+      const len = 60;
+      const x2 = len * Math.cos(-rad);
+      const y2 = len * Math.sin(-rad);
+
+      angleSvg.innerHTML = `
+        <!-- Base Ray -->
+        <line x1="0" y1="0" x2="${len}" y2="0" stroke="#c2410c" stroke-width="4" stroke-linecap="round"/>
+        <!-- Angle Ray -->
+        <line x1="0" y1="0" x2="${x2}" y2="${y2}" stroke="#ea580c" stroke-width="4" stroke-linecap="round"/>
+        <!-- Origin Vertex -->
+        <circle cx="0" cy="0" r="5" fill="#9a3412"/>
+        <!-- Angle Arc -->
+        <path d="M 25 0 A 25 25 0 0 0 ${25 * Math.cos(-rad)} ${25 * Math.sin(-rad)}" fill="none" stroke="#f97316" stroke-width="2" stroke-dasharray="3,3"/>
+      `;
+    }
+
+    angleSlider.addEventListener('input', updateAngle);
+    updateAngle();
+
+    // Concept 10: 3D Cube Exploder Logic
+    const cubeSvg = document.getElementById('cube-svg');
+    const cubeTitle = document.getElementById('cube-title');
+    const cubeDetail = document.getElementById('cube-detail');
+    const cubeBtnFaces = document.getElementById('cube-btn-faces');
+    const cubeBtnEdges = document.getElementById('cube-btn-edges');
+    const cubeBtnVertices = document.getElementById('cube-btn-vertices');
+
+    function renderCube(mode) {
+      cubeBtnFaces.className = "py-2.5 bg-slate-200 text-slate-700 rounded-lg text-xs font-bold hover:bg-slate-300";
+      cubeBtnEdges.className = "py-2.5 bg-slate-200 text-slate-700 rounded-lg text-xs font-bold hover:bg-slate-300";
+      cubeBtnVertices.className = "py-2.5 bg-slate-200 text-slate-700 rounded-lg text-xs font-bold hover:bg-slate-300";
+
+      let highlightFaces = false;
+      let highlightEdges = false;
+      let highlightVertices = false;
+
+      if (mode === 'faces') {
+        cubeBtnFaces.className = "py-2.5 bg-cyan-600 text-white rounded-lg text-xs font-bold shadow hover:bg-cyan-700";
+        cubeTitle.innerText = "6 個面 (Faces)";
+        cubeDetail.innerText = "正方體共有 6 個完全一樣大、平平的正方形面。就像一顆骰子的 6 個面。";
+        highlightFaces = true;
+      } else if (mode === 'edges') {
+        cubeBtnEdges.className = "py-2.5 bg-cyan-600 text-white rounded-lg text-xs font-bold shadow hover:bg-cyan-700";
+        cubeTitle.innerText = "12 條邊 (Edges)";
+        cubeDetail.innerText = "兩個面相交的地方叫做「邊」。正方體一共有 12 條長度相同的邊！";
+        highlightEdges = true;
+      } else if (mode === 'vertices') {
+        cubeBtnVertices.className = "py-2.5 bg-cyan-600 text-white rounded-lg text-xs font-bold shadow hover:bg-cyan-700";
+        cubeTitle.innerText = "8 個頂點 (Corners/Vertices)";
+        cubeDetail.innerText = "三條邊碰在一起的尖尖角叫做「頂點」。正方體一共有 8 個尖尖的頂點。";
+        highlightVertices = true;
+      }
+
+      const edgeColor = highlightEdges ? "#0891b2" : "#64748b";
+      const edgeWidth = highlightEdges ? "4" : "2";
+      const vertexColor = highlightVertices ? "#0284c7" : "#0f172a";
+      const vertexRadius = highlightVertices ? "7" : "4";
+      const faceFill = highlightFaces ? "rgba(6, 182, 212, 0.4)" : "rgba(241, 245, 249, 0.3)";
+
+      cubeSvg.innerHTML = `
+        <!-- Cube Polygons (Faces) -->
+        <polygon points="40,60 110,60 110,130 40,130" fill="${faceFill}" stroke="${edgeColor}" stroke-width="${edgeWidth}" />
+        <polygon points="110,60 160,30 160,100 110,130" fill="${faceFill}" stroke="${edgeColor}" stroke-width="${edgeWidth}" />
+        <polygon points="40,60 90,30 160,30 110,60" fill="${faceFill}" stroke="${edgeColor}" stroke-width="${edgeWidth}" />
+        <!-- Hidden/Back Lines -->
+        <line x1="40" y1="130" x2="90" y2="100" stroke="${edgeColor}" stroke-width="${edgeWidth}" stroke-dasharray="3,3" />
+        <line x1="90" y1="100" x2="160" y2="100" stroke="${edgeColor}" stroke-width="${edgeWidth}" stroke-dasharray="3,3" />
+        <line x1="90" y1="100" x2="90" y2="30" stroke="${edgeColor}" stroke-width="${edgeWidth}" stroke-dasharray="3,3" />
+        
+        <!-- 8 Vertices -->
+        <circle cx="40" cy="60" r="${vertexRadius}" fill="${vertexColor}" />
+        <circle cx="110" cy="60" r="${vertexRadius}" fill="${vertexColor}" />
+        <circle cx="110" cy="130" r="${vertexRadius}" fill="${vertexColor}" />
+        <circle cx="40" cy="130" r="${vertexRadius}" fill="${vertexColor}" />
+        <circle cx="90" cy="30" r="${vertexRadius}" fill="${vertexColor}" />
+        <circle cx="160" cy="30" r="${vertexRadius}" fill="${vertexColor}" />
+        <circle cx="160" cy="100" r="${vertexRadius}" fill="${vertexColor}" />
+        <circle cx="90" cy="100" r="${vertexRadius}" fill="${vertexColor}" />
+      `;
+    }
+
+    cubeBtnFaces.addEventListener('click', () => renderCube('faces'));
+    cubeBtnEdges.addEventListener('click', () => renderCube('edges'));
+    cubeBtnVertices.addEventListener('click', () => renderCube('vertices'));
+
+    renderCube('faces');
+  </script>
+</body>
+</html>
