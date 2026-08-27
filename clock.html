@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Will 的時間應用題圖像化學習工具 (Clock & Timeline App)</title>
+  <style>
+    :root {
+      --primary: #0284c7;
+      --primary-dark: #0369a1;
+      --accent: #f59e0b;
+      --bg: #f8fafc;
+      --card-bg: #ffffff;
+      --text: #1e293b;
+    }
+    
+    * { box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang HK", "Microsoft JhengHei", sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      margin: 0;
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .container {
+      max-width: 900px;
+      width: 100%;
+    }
+
+    header {
+      text-align: center;
+      background: linear-gradient(135deg, #0284c7, #0369a1);
+      color: white;
+      padding: 20px;
+      border-radius: 16px;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.2);
+    }
+
+    header h1 { margin: 0 0 8px 0; font-size: 24px; }
+    header p { margin: 0; opacity: 0.9; font-size: 14px; }
+
+    .card {
+      background: var(--card-bg);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+      border: 1px solid #e2e8f0;
+    }
+
+    .card-title {
+      font-size: 18px;
+      font-weight: bold;
+      color: var(--primary-dark);
+      margin-bottom: 15px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Preset selector */
+    .preset-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 15px;
+    }
+
+    .btn {
+      background-color: #e0f2fe;
+      color: #0369a1;
+      border: 1px solid #bae6fd;
+      padding: 8px 14px;
+      border-radius: 20px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 13px;
+      transition: all 0.2s;
+    }
+
+    .btn:hover, .btn.active {
+      background-color: var(--primary);
+      color: white;
+      border-color: var(--primary);
+    }
+
+    /* Clock Display Area */
+    .clocks-container {
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 20px;
+      margin: 20px 0;
+    }
+
+    .clock-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background: #f1f5f9;
+      padding: 15px;
+      border-radius: 12px;
+      width: 220px;
+    }
+
+    .clock-title {
+      font-weight: bold;
+      margin-bottom: 8px;
+      font-size: 15px;
+    }
+
+    .digital-display {
+      background: #0f172a;
+      color: #38bdf8;
+      font-family: 'Courier New', monospace;
+      font-size: 20px;
+      font-weight: bold;
+      padding: 6px 14px;
+      border-radius: 8px;
+      margin-top: 10px;
+      letter-spacing: 2px;
+    }
+
+    /* Timeline Visualization */
+    .timeline-container {
+      background: #fffbe6;
+      border: 2px solid #ffe58f;
+      border-radius: 12px;
+      padding: 20px;
+      margin-top: 20px;
+      position: relative;
+    }
+
+    .timeline-title {
+      font-weight: bold;
+      color: #d4b106;
+      margin-bottom: 15px;
+      font-size: 15px;
+    }
+
+    .step-explanation {
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      border-radius: 10px;
+      padding: 15px;
+      margin-top: 15px;
+    }
+
+    .step-explanation h4 {
+      margin: 0 0 8px 0;
+      color: #166534;
+      font-size: 15px;
+    }
+
+    .step-list {
+      margin: 0;
+      padding-left: 20px;
+      color: #15803d;
+      font-size: 14px;
+    }
+
+    .step-list li {
+      margin-bottom: 4px;
+    }
+
+    /* Controls */
+    .control-panel {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 15px;
+      margin-top: 15px;
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .control-group label {
+      font-size: 13px;
+      font-weight: bold;
+      color: #475569;
+    }
+
+    input[type=range] {
+      width: 100%;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <h1>時間應用題圖像化學習工具</h1>
+    <p>輔導 Will 掌握「過了多久」與「結束時間」的視覺化神器</p>
+  </header>
+
+  <!-- Section 1: Presets from Textbook -->
+  <div class="card">
+    <div class="card-title">📚 選擇課本練習題型模擬</div>
+    <div class="preset-group" id="preset-buttons">
+      <button class="btn active" onclick="loadPreset(1)">題目 1: 浩庭跑步 (4:38 ➔ 5:15)</button>
+      <button class="btn" onclick="loadPreset(2)">題目 2: 詠欣玩搖搖馬 (11:42 ➔ 12:06)</button>
+      <button class="btn" onclick="loadPreset(3)">題目 3: 聖誕吊飾 (指針數格 10:50 ➔ 11:02)</button>
+      <button class="btn" onclick="loadPreset(4)">題目 4: 閱讀時間 (11:38 開始，過了 23 分)</button>
+      <button class="btn" onclick="loadPreset(5)">題目 5: 延伸跨點 (6:20 ➔ 7:00 減法思維)</button>
+    </div>
+  </div>
+
+  <!-- Section 2: Visual Clocks -->
+  <div class="card">
+    <div class="card-title">⏰ 鐘面與時間對比</div>
+    <div class="clocks-container">
+      <!-- Start Clock -->
+      <div class="clock-box">
+        <div class="clock-title" style="color: #0284c7;">開始時間 (Start)</div>
+        <svg id="start-clock" width="160" height="160" viewBox="0 0 200 200"></svg>
+        <div class="digital-display" id="start-digital">04:38 PM</div>
+      </div>
+
+      <div style="font-size: 28px; font-weight: bold; color: #f59e0b;">➔</div>
+
+      <!-- End Clock -->
+      <div class="clock-box">
+        <div class="clock-title" style="color: #16a34a;">結束時間 (End)</div>
+        <svg id="end-clock" width="160" height="160" viewBox="0 0 200 200"></svg>
+        <div class="digital-display" id="end-digital">05:15 PM</div>
+      </div>
+    </div>
+
+    <!-- Controls -->
+    <div class="control-panel">
+      <div class="control-group">
+        <label>開始時間 (分鐘): <span id="start-min-label">4:38</span></label>
+        <input type="range" id="start-slider" min="0" max="720" value="278" oninput="onSliderChange()">
+      </div>
+      <div class="control-group">
+        <label>經過時間 (經過 <span id="elapsed-label">37</span> 分鐘)</label>
+        <input type="range" id="elapsed-slider" min="0" max="120" value="37" oninput="onSliderChange()">
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 3: Time-line Hop Visualization -->
+  <div class="card">
+    <div class="card-title">黃金解題法：時間棒跳躍法 (Time-line Hop)</div>
+    <div class="timeline-container">
+      <div class="timeline-title">💡 分段跳躍思考（補到整十 / 整點）:</div>
+      <div id="timeline-graphic" style="margin: 40px 0 20px 0; position: relative;"></div>
+    </div>
+
+    <div class="step-explanation">
+      <h4>解題步驟拆解（教導 Will 思考流程）：</h4>
+      <ol class="step-list" id="step-explanation-list">
+        <!-- Dynamic steps insertion -->
+      </ol>
+    </div>
+  </div>
+</div>
+
+<script>
+  function drawClock(svgId, totalMinutes) {
+    const svg = document.getElementById(svgId);
+    svg.innerHTML = '';
+
+    const hrs = Math.floor(totalMinutes / 60) % 12;
+    const mins = totalMinutes % 60;
+
+    const face = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    face.setAttribute('cx', '100');
+    face.setAttribute('cy', '100');
+    face.setAttribute('r', '90');
+    face.setAttribute('fill', '#ffffff');
+    face.setAttribute('stroke', '#cbd5e1');
+    face.setAttribute('stroke-width', '6');
+    svg.appendChild(face);
+
+    for (let i = 1; i <= 12; i++) {
+      const angle = (i * 30 - 90) * (Math.PI / 180);
+      const x = 100 + 70 * Math.cos(angle);
+      const y = 100 + 70 * Math.sin(angle);
+
+      const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+      text.setAttribute('x', x);
+      text.setAttribute('y', y + 5);
+      text.setAttribute('text-anchor', 'middle');
+      text.setAttribute('font-size', '16');
+      text.setAttribute('font-weight', 'bold');
+      text.setAttribute('fill', '#334155');
+      text.textContent = i;
+      svg.appendChild(text);
+    }
+
+    const minAngle = (mins * 6 - 90) * (Math.PI / 180);
+    const minX = 100 + 65 * Math.cos(minAngle);
+    const minY = 100 + 65 * Math.sin(minAngle);
+
+    const minHand = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+    minHand.setAttribute('x1', '100');
+    minHand.setAttribute('y1', '100');
+    minHand.setAttribute('x2', minX);
+    minHand.setAttribute('y2', minY);
+    minHand.setAttribute('stroke', '#0284c7');
+    minHand.setAttribute('stroke-width', '5');
+    minHand.setAttribute('stroke-linecap', 'round');
+    svg.appendChild(minHand);
+
+    const hrAngle = ((hrs + mins / 60) * 30 - 90) * (Math.PI / 180);
+    const hrX = 100 + 45 * Math.cos(hrAngle);
+    const hrY = 100 + 45 * Math.sin(hrAngle);
+
+    const hrHand = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+    hrHand.setAttribute('x1', '100');
+    hrHand.setAttribute('y1', '100');
+    hrHand.setAttribute('x2', hrX);
+    hrHand.setAttribute('y2', hrY);
+    hrHand.setAttribute('stroke', '#0f172a');
+    hrHand.setAttribute('stroke-width', '7');
+    hrHand.setAttribute('stroke-linecap', 'round');
+    svg.appendChild(hrHand);
+
+    const pin = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    pin.setAttribute('cx', '100');
+    pin.setAttribute('cy', '100');
+    pin.setAttribute('r', '6');
+    pin.setAttribute('fill', '#f59e0b');
+    svg.appendChild(pin);
+  }
+
+  function formatTime(totalMinutes) {
+    let hrs = Math.floor(totalMinutes / 60);
+    const mins = totalMinutes % 60;
+    const ampm = hrs >= 12 ? 'PM' : 'AM';
+    hrs = hrs % 12;
+    if (hrs === 0) hrs = 12;
+    const formattedHr = hrs < 10 ? '0' + hrs : hrs;
+    const formattedMin = mins < 10 ? '0' + mins : mins;
+    return `${formattedHr}:${formattedMin} ${ampm}`;
+  }
+
+  function formatShortTime(totalMinutes) {
+    let hrs = Math.floor(totalMinutes / 60);
+    const mins = totalMinutes % 60;
+    hrs = hrs % 12;
+    if (hrs === 0) hrs = 12;
+    const formattedMin = mins < 10 ? '0' + mins : mins;
+    return `${hrs}:${formattedMin}`;
+  }
+
+  function updateView() {
+    const startMins = parseInt(document.getElementById('start-slider').value);
+    const elapsedMins = parseInt(document.getElementById('elapsed-slider').value);
+    const endMins = startMins + elapsedMins;
+
+    drawClock('start-clock', startMins);
+    drawClock('end-clock', endMins);
+
+    document.getElementById('start-digital').textContent = formatTime(startMins);
+    document.getElementById('end-digital').textContent = formatTime(endMins);
+
+    document.getElementById('start-min-label').textContent = formatShortTime(startMins);
+    document.getElementById('elapsed-label').textContent = elapsedMins;
+
+    renderTimeline(startMins, endMins, elapsedMins);
+  }
+
+  function renderTimeline(start, end, elapsed) {
+    const container = document.getElementById('timeline-graphic');
+    container.innerHTML = '';
+
+    let current = start;
+    const hops = [current];
+
+    if (current % 10 !== 0 && (current + (10 - current % 10)) < end) {
+      current += (10 - current % 10);
+      hops.push(current);
+    }
+
+    if (current % 60 !== 0 && (current + (60 - current % 60)) < end) {
+      current += (60 - current % 60);
+      hops.push(current);
+    }
+
+    if (hops[hops.length - 1] !== end) {
+      hops.push(end);
+    }
+
+    const width = 800;
+    const height = 100;
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('width', '100%');
+    svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+
+    const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+    line.setAttribute('x1', '30');
+    line.setAttribute('y1', '70');
+    line.setAttribute('x2', '770');
+    line.setAttribute('y2', '70');
+    line.setAttribute('stroke', '#0284c7');
+    line.setAttribute('stroke-width', '4');
+    svg.appendChild(line);
+
+    const stepList = document.getElementById('step-explanation-list');
+    stepList.innerHTML = '';
+
+    const totalRange = end - start || 1;
+
+    for (let i = 0; i < hops.length; i++) {
+      const posX = 30 + ((hops[i] - start) / totalRange) * 740;
+
+      const node = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      node.setAttribute('cx', posX);
+      node.setAttribute('cy', '70');
+      node.setAttribute('r', '6');
+      node.setAttribute('fill', '#0284c7');
+      svg.appendChild(node);
+
+      const label = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+      label.setAttribute('x', posX);
+      label.setAttribute('y', '92');
+      label.setAttribute('text-anchor', 'middle');
+      label.setAttribute('font-size', '13');
+      label.setAttribute('font-weight', 'bold');
+      label.setAttribute('fill', '#0f172a');
+      label.textContent = formatShortTime(hops[i]);
+      svg.appendChild(label);
+
+      if (i > 0) {
+        const prevX = 30 + ((hops[i-1] - start) / totalRange) * 740;
+        const diff = hops[i] - hops[i-1];
+
+        const arcPath = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        const midX = (prevX + posX) / 2;
+        const d = `M ${prevX} 65 Q ${midX} 20 ${posX} 65`;
+        arcPath.setAttribute('d', d);
+        arcPath.setAttribute('fill', 'none');
+        arcPath.setAttribute('stroke', '#f59e0b');
+        arcPath.setAttribute('stroke-width', '3');
+        arcPath.setAttribute('stroke-dasharray', '4');
+        svg.appendChild(arcPath);
+
+        const arcText = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        arcText.setAttribute('x', midX);
+        arcText.setAttribute('y', '25');
+        arcText.setAttribute('text-anchor', 'middle');
+        arcText.setAttribute('font-size', '12');
+        arcText.setAttribute('font-weight', 'bold');
+        arcText.setAttribute('fill', '#d97706');
+        arcText.textContent = `+${diff} 分鐘`;
+        svg.appendChild(arcText);
+
+        const li = document.createElement('li');
+        li.innerHTML = `步驟 ${i}：從 <strong>${formatShortTime(hops[i-1])}</strong> 跳到 <strong>${formatShortTime(hops[i])}</strong> 增加了 <span style="color:#c2410c; font-weight:bold;">${diff} 分鐘</span>。`;
+        stepList.appendChild(li);
+      }
+    }
+
+    const totalLi = document.createElement('li');
+    totalLi.style.marginTop = '8px';
+    totalLi.style.fontWeight = 'bold';
+    totalLi.style.color = '#0369a1';
+    totalLi.innerHTML = `總共過了：${hops.map((h, idx) => idx > 0 ? (h - hops[idx-1]) : 0).filter(d => d > 0).join(' + ')} = ${elapsed} 分鐘。`;
+    stepList.appendChild(totalLi);
+
+    container.appendChild(svg);
+  }
+
+  function onSliderChange() {
+    const buttons = document.querySelectorAll('.preset-group .btn');
+    buttons.forEach(b => b.classList.remove('active'));
+    updateView();
+  }
+
+  function loadPreset(id) {
+    const buttons = document.querySelectorAll('.preset-group .btn');
+    buttons.forEach((b, idx) => {
+      if (idx === id - 1) b.classList.add('active');
+      else b.classList.remove('active');
+    });
+
+    if (id === 1) { // 浩庭跑步
+      document.getElementById('start-slider').value = 4 * 60 + 38;
+      document.getElementById('elapsed-slider').value = 37;
+    } else if (id === 2) { // 詠欣搖搖馬
+      document.getElementById('start-slider').value = 11 * 60 + 42;
+      document.getElementById('elapsed-slider').value = 24;
+    } else if (id === 3) { // 聖誕吊飾
+      document.getElementById('start-slider').value = 10 * 60 + 50;
+      document.getElementById('elapsed-slider').value = 12;
+    } else if (id === 4) { // 閱讀
+      document.getElementById('start-slider').value = 11 * 60 + 38;
+      document.getElementById('elapsed-slider').value = 23;
+    } else if (id === 5) { // 延伸跨點
+      document.getElementById('start-slider').value = 6 * 60 + 20;
+      document.getElementById('elapsed-slider').value = 40;
+    }
+    updateView();
+  }
+
+  updateView();
+</script>
+</body>
+</html>
