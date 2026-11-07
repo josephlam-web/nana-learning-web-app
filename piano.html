@@ -1,0 +1,1030 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Canva Piano Music Theory App</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        canvaPurple: '#7d2ae8',
+                        canvaBlue: '#00c4cc',
+                        canvaDark: '#0e1318',
+                        canvaCard: '#1e252b',
+                        pianoWhite: '#f8fafc',
+                        pianoBlack: '#1e293b'
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #1e252b;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 4px;
+        }
+        
+        /* Piano Key Styling */
+        .white-key {
+            background: linear-gradient(to bottom, #ffffff 0%, #f1f5f9 100%);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3), inset 0 -4px 0 #cbd5e1;
+            transition: transform 0.05s ease, background 0.1s ease;
+        }
+        .white-key.active {
+            background: linear-gradient(to bottom, #e2e8f0 0%, #38bdf8 100%) !important;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.4) !important;
+            transform: translateY(2px);
+        }
+        .white-key.highlight-root {
+            background: linear-gradient(to bottom, #bfdbfe 0%, #3b82f6 100%) !important;
+        }
+        .white-key.highlight-target {
+            background: linear-gradient(to bottom, #bbf7d0 0%, #22c55e 100%) !important;
+        }
+        .white-key.highlight-scale {
+            background: linear-gradient(to bottom, #fef08a 0%, #eab308 100%) !important;
+        }
+
+        .black-key {
+            background: linear-gradient(to bottom, #334155 0%, #0f172a 100%);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.6), inset 0 1px 1px rgba(255,255,255,0.2);
+            transition: transform 0.05s ease, background 0.1s ease;
+        }
+        .black-key.active {
+            background: linear-gradient(to bottom, #0284c7 0%, #0369a1 100%) !important;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.8) !important;
+            transform: translateY(2px);
+        }
+        .black-key.highlight-root {
+            background: linear-gradient(to bottom, #2563eb 0%, #1d4ed8 100%) !important;
+        }
+        .black-key.highlight-target {
+            background: linear-gradient(to bottom, #16a34a 0%, #15803d 100%) !important;
+        }
+        .black-key.highlight-scale {
+            background: linear-gradient(to bottom, #ca8a04 0%, #a16207 100%) !important;
+        }
+
+        /* Pulse animation for interval text */
+        @keyframes pop {
+            0% { transform: scale(0.95); opacity: 0.8; }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop {
+            animation: pop 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+    </style>
+</head>
+<body class="bg-canvaDark text-slate-100 font-sans min-h-screen flex flex-col justify-between overflow-x-hidden">
+
+    <!-- Top Header bar matching Canva Sidebar Header -->
+    <header class="bg-canvaCard border-b border-slate-800 px-4 py-3 flex items-center justify-between shadow-md">
+        <div class="flex items-center space-x-3">
+            <div class="w-8 h-8 rounded-lg bg-gradient-to-tr from-canvaPurple to-canvaBlue flex items-center justify-center font-bold text-white shadow-lg">
+                <i class="fa-solid font-bold text-sm">🎹</i>
+            </div>
+            <div>
+                <h1 class="font-bold text-sm sm:text-base leading-tight text-white flex items-center gap-2">
+                    Piano Theory Teacher
+                    <span class="bg-canvaPurple/30 text-canvaBlue text-[10px] px-2 py-0.5 rounded-full border border-canvaBlue/30">Canva App SDK</span>
+                </h1>
+                <p class="text-xs text-slate-400">Interactive Primary School Music Educator</p>
+            </div>
+        </div>
+        
+        <div class="flex items-center space-x-2">
+            <button id="audioToggleBtn" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg text-xs font-medium flex items-center gap-2 border border-slate-700 transition">
+                <i class="fa-solid fa-volume-high text-canvaBlue"></i>
+                <span class="hidden sm:inline">Audio: On</span>
+            </button>
+            <button id="exportBtn" class="px-3.5 py-1.5 bg-gradient-to-r from-canvaPurple to-purple-600 hover:opacity-90 text-white rounded-lg text-xs font-semibold shadow-md flex items-center gap-1.5 transition">
+                <i class="fa-solid fa-file-export"></i>
+                <span>Send to Slide</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-1 max-w-7xl w-full mx-auto p-3 sm:p-6 flex flex-col gap-6">
+
+        <!-- Control Bar & Mode Selection -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            
+            <!-- Mode Switcher -->
+            <div class="bg-canvaCard p-4 rounded-xl border border-slate-800 shadow-lg flex flex-col justify-between">
+                <label class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2 block">Educational Mode</label>
+                <div class="grid grid-cols-3 gap-1.5 bg-slate-900 p-1 rounded-lg border border-slate-800">
+                    <button data-mode="interval" class="mode-btn active py-1.5 px-2 rounded-md text-xs font-semibold text-center transition bg-canvaPurple text-white shadow">
+                        Intervals
+                    </button>
+                    <button data-mode="scale" class="mode-btn py-1.5 px-2 rounded-md text-xs font-semibold text-center text-slate-400 hover:text-white transition">
+                        Scales
+                    </button>
+                    <button data-mode="chord" class="mode-btn py-1.5 px-2 rounded-md text-xs font-semibold text-center text-slate-400 hover:text-white transition">
+                        Chords
+                    </button>
+                </div>
+            </div>
+
+            <!-- Dynamic Settings Panel -->
+            <div class="bg-canvaCard p-4 rounded-xl border border-slate-800 shadow-lg col-span-1 md:col-span-2 flex flex-wrap items-center justify-between gap-4">
+                
+                <!-- Scale & Key Selectors (Visible in Scale Mode) -->
+                <div id="scaleControls" class="flex flex-wrap items-center gap-3 w-full sm:w-auto">
+                    <div>
+                        <label class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1 block">Root Note</label>
+                        <select id="rootNoteSelect" class="bg-slate-900 border border-slate-700 text-white text-xs rounded-lg p-2 focus:ring-1 focus:ring-canvaBlue outline-none">
+                            <option value="0">C</option>
+                            <option value="1">C# / Db</option>
+                            <option value="2">D</option>
+                            <option value="3">D# / Eb</option>
+                            <option value="4">E</option>
+                            <option value="5">F</option>
+                            <option value="6">F# / Gb</option>
+                            <option value="7">G</option>
+                            <option value="8">G# / Ab</option>
+                            <option value="9">A</option>
+                            <option value="10">A# / Bb</option>
+                            <option value="11">B</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1 block">Scale Type</label>
+                        <select id="scaleTypeSelect" class="bg-slate-900 border border-slate-700 text-white text-xs rounded-lg p-2 focus:ring-1 focus:ring-canvaBlue outline-none">
+                            <option value="major">Major Scale</option>
+                            <option value="natural_minor">Natural Minor</option>
+                            <option value="harmonic_minor">Harmonic Minor</option>
+                            <option value="melodic_minor">Melodic Minor (Asc/Desc)</option>
+                            <option value="pentatonic_major">Major Pentatonic</option>
+                            <option value="pentatonic_minor">Minor Pentatonic</option>
+                        </select>
+                    </div>
+
+                    <div id="directionToggleContainer" class="hidden">
+                        <label class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1 block">Direction</label>
+                        <div class="flex items-center gap-1 bg-slate-900 p-1 rounded-lg border border-slate-800 text-xs">
+                            <button id="dirAscBtn" class="px-2 py-1 bg-canvaBlue text-slate-950 font-bold rounded">Ascending</button>
+                            <button id="dirDescBtn" class="px-2 py-1 text-slate-400 hover:text-white rounded">Descending</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Label Display Toggle -->
+                <div class="flex items-center space-x-4">
+                    <div class="flex items-center gap-2">
+                        <input type="checkbox" id="showKeysToggle" checked class="w-4 h-4 accent-canvaPurple rounded cursor-pointer">
+                        <label for="showKeysToggle" class="text-xs text-slate-300 font-medium cursor-pointer">QWERTY Key Map</label>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <input type="checkbox" id="showSolfegeToggle" class="w-4 h-4 accent-canvaPurple rounded cursor-pointer">
+                        <label for="showSolfegeToggle" class="text-xs text-slate-300 font-medium cursor-pointer">Solfège Labels</label>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Theory Feedback Display Screen -->
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 sm:p-6 shadow-2xl relative overflow-hidden flex flex-col md:flex-row items-center justify-between gap-4">
+            <div class="space-y-1 text-center md:text-left z-10">
+                <div class="flex items-center justify-center md:justify-start gap-2">
+                    <span id="theoryBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-canvaBlue/20 text-canvaBlue border border-canvaBlue/30">
+                        Interval Mode Active
+                    </span>
+                    <span id="semitoneBadge" class="hidden px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-purple-500/20 text-purple-300 border border-purple-500/30">
+                        0 Semitones
+                    </span>
+                </div>
+                <h2 id="primaryDisplay" class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight animate-pop">
+                    Press 2 keys together on your computer keyboard
+                </h2>
+                <p id="secondaryDisplay" class="text-xs sm:text-sm text-slate-400 max-w-xl">
+                    Try holding down <span class="bg-slate-800 text-canvaBlue px-1.5 py-0.5 rounded border border-slate-700 font-mono">A</span> and <span class="bg-slate-800 text-canvaBlue px-1.5 py-0.5 rounded border border-slate-700 font-mono">G</span> to hear and test a Perfect 5th interval!
+                </p>
+            </div>
+
+            <!-- Visual Graphic Representation Box -->
+            <div class="bg-canvaCard/80 border border-slate-800 p-3 rounded-lg flex flex-col items-center justify-center min-w-[200px] text-center">
+                <div class="text-[10px] text-slate-400 font-bold uppercase tracking-wider mb-1">Active Notes</div>
+                <div id="activeNotesDisplay" class="font-mono text-base font-bold text-canvaBlue min-h-[24px] flex items-center justify-center gap-1.5 flex-wrap">
+                    <span class="text-slate-600 text-xs italic">None</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- PIANO KEYBOARD SECTION WITH ARC SVG OVERLAY -->
+        <div class="relative bg-slate-950 p-4 sm:p-6 rounded-2xl border border-slate-800 shadow-2xl overflow-x-auto flex justify-center">
+            
+            <div class="relative inline-block py-4 select-none min-h-[220px]">
+                <!-- SVG Overlay for Connecting Arcs -->
+                <svg id="pianoSvgOverlay" class="absolute top-0 left-0 w-full h-full pointer-events-none z-30">
+                    <!-- Dynamic SVG elements appended via JS -->
+                </svg>
+
+                <!-- Keyboard Container -->
+                <div id="pianoContainer" class="relative flex items-start">
+                    <!-- Keys will be dynamically generated by Javascript -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Keyboard Shortcut Mapping Guide Legend -->
+        <div class="bg-canvaCard border border-slate-800 rounded-xl p-4 shadow-md">
+            <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3 flex items-center gap-2">
+                <i class="fa-solid fa-keyboard text-canvaPurple"></i> Computer QWERTY Keyboard Map (C3 - C5 Octaves)
+            </h3>
+            <div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-2 text-center text-xs">
+                <div class="bg-slate-900/90 p-2 rounded-lg border border-slate-800">
+                    <span class="block text-slate-400 text-[10px]">C4 (Middle C)</span>
+                    <span class="font-mono font-bold text-canvaBlue text-sm">A</span>
+                </div>
+                <div class="bg-slate-900/90 p-2 rounded-lg border border-slate-800">
+                    <span class="block text-slate-400 text-[10px]">C#4 / Db4</span>
+                    <span class="font-mono font-bold text-purple-400 text-sm">W</span>
+                </div>
+                <div class="bg-slate-900/90 p-2 rounded-lg border border-slate-800">
+                    <span class="block text-slate-400 text-[10px]">D4</span>
+                    <span class="font-mono font-bold text-canvaBlue text-sm">S</span>
+                </div>
+                <div class="bg-slate-900/90 p-2 rounded-lg border border-slate-800">
+                    <span class="block text-slate-400 text-[10px]">D#4 / Eb4</span>
+                    <span class="font-mono font-bold text-purple-400 text-sm">E</span>
+                </div>
+                <div class="bg-slate-900/90 p-2 rounded-lg border border-slate-800">
+                    <span class="block text-slate-400 text-[10px]">E4</span>
+                    <span class="font-mono font-bold text-canvaBlue text-sm">D</span>
+                </div>
+                <div class="bg-slate-900/90 p-2 rounded-lg border border-slate-800">
+                    <span class="block text-slate-400 text-[10px]">F4</span>
+                    <span class="font-mono font-bold text-canvaBlue text-sm">F</span>
+                </div>
+                <div class="bg-slate-900/90 p-2 rounded-lg border border-slate-800">
+                    <span class="block text-slate-400 text-[10px]">F#4 / Gb4</span>
+                    <span class="font-mono font-bold text-purple-400 text-sm">T</span>
+                </div>
+                <div class="bg-slate-900/90 p-2 rounded-lg border border-slate-800">
+                    <span class="block text-slate-400 text-[10px]">G4</span>
+                    <span class="font-mono font-bold text-canvaBlue text-sm">G</span>
+                </div>
+                <div class="bg-slate-900/90 p-2 rounded-lg border border-slate-800">
+                    <span class="block text-slate-400 text-[10px]">G#4 / Ab4</span>
+                    <span class="font-mono font-bold text-purple-400 text-sm">Y</span>
+                </div>
+                <div class="bg-slate-900/90 p-2 rounded-lg border border-slate-800">
+                    <span class="block text-slate-400 text-[10px]">A4 (440Hz)</span>
+                    <span class="font-mono font-bold text-canvaBlue text-sm">H</span>
+                </div>
+                <div class="bg-slate-900/90 p-2 rounded-lg border border-slate-800">
+                    <span class="block text-slate-400 text-[10px]">A#4 / Bb4</span>
+                    <span class="font-mono font-bold text-purple-400 text-sm">U</span>
+                </div>
+                <div class="bg-slate-900/90 p-2 rounded-lg border border-slate-800">
+                    <span class="block text-slate-400 text-[10px]">B4</span>
+                    <span class="font-mono font-bold text-canvaBlue text-sm">J</span>
+                </div>
+                <div class="bg-slate-900/90 p-2 rounded-lg border border-slate-800">
+                    <span class="block text-slate-400 text-[10px]">C5</span>
+                    <span class="font-mono font-bold text-canvaBlue text-sm">K</span>
+                </div>
+                <div class="bg-slate-900/90 p-2 rounded-lg border border-slate-800">
+                    <span class="block text-slate-400 text-[10px]">D5</span>
+                    <span class="font-mono font-bold text-canvaBlue text-sm">L</span>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Canva Export Modal Simulation -->
+    <div id="exportModal" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4">
+        <div class="bg-canvaCard border border-slate-700 rounded-2xl max-w-lg w-full p-6 shadow-2xl relative animate-pop">
+            <button id="closeModalBtn" class="absolute top-4 right-4 text-slate-400 hover:text-white text-lg">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <div class="flex items-center gap-3 mb-4">
+                <div class="w-10 h-10 rounded-xl bg-canvaPurple flex items-center justify-center text-white text-lg shadow-md">
+                    <i class="fa-solid fa-file-image"></i>
+                </div>
+                <div>
+                    <h3 class="font-bold text-lg text-white">Export to Canva Slide</h3>
+                    <p class="text-xs text-slate-400">Generated music theory diagram asset</p>
+                </div>
+            </div>
+
+            <!-- Preview Image Render -->
+            <div id="exportPreviewContainer" class="bg-slate-950 border border-slate-800 rounded-xl p-4 mb-4 flex flex-col items-center justify-center min-h-[160px]">
+                <!-- Canvas image preview inserted dynamically -->
+            </div>
+
+            <div class="space-y-2 text-xs text-slate-300 mb-6">
+                <div class="flex justify-between py-1 border-b border-slate-800">
+                    <span class="text-slate-400">Diagram Type:</span>
+                    <span id="exportType" class="font-semibold text-canvaBlue">Interval Analysis</span>
+                </div>
+                <div class="flex justify-between py-1 border-b border-slate-800">
+                    <span class="text-slate-400">Target Canvas:</span>
+                    <span class="font-semibold text-white">Active Presentation Slide</span>
+                </div>
+            </div>
+
+            <div class="flex gap-3">
+                <button id="confirmCanvaInsert" class="flex-1 bg-gradient-to-r from-canvaPurple to-canvaBlue hover:opacity-90 text-white font-bold py-2.5 px-4 rounded-xl text-xs shadow-lg transition flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-plus"></i> Add to Canva Page
+                </button>
+                <button id="downloadPngBtn" class="bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold py-2.5 px-4 rounded-xl text-xs border border-slate-700 transition">
+                    Download PNG
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Toast Box -->
+    <div id="toast" class="fixed bottom-5 right-5 bg-canvaBlue text-slate-950 font-bold px-4 py-3 rounded-xl shadow-2xl flex items-center gap-3 transform translate-y-20 opacity-0 transition-all duration-300 z-50 text-xs">
+        <i class="fa-solid fa-circle-check text-base"></i>
+        <span id="toastMsg">Exported vector to Canva editor!</span>
+    </div>
+
+    <footer class="bg-canvaCard border-t border-slate-800 py-3 text-center text-xs text-slate-500">
+        Created for Primary School Music Theory Education • Compatible with Canva Apps SDK Standard
+    </footer>
+
+    <!-- LOGIC SCRIPT -->
+    <script>
+        // ==========================================
+        // 1. DATA DEFINITIONS & MUSIC THEORY DATA
+        // ==========================================
+        const NOTE_NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
+        const SOLFEGE_NAMES = ["Do", "Di", "Re", "Ri", "Mi", "Fa", "Fi", "Sol", "Si", "La", "Li", "Ti"];
+
+        // Piano Key Structure setup from C3 (MIDI 48) to E5 (MIDI 76)
+        const PIANO_KEYS = [
+            { midi: 48, name: "C3", octave: 3, noteIdx: 0, isBlack: false, keyMap: "Z" },
+            { midi: 49, name: "C#3", octave: 3, noteIdx: 1, isBlack: true, keyMap: "S" }, // Optional lower octave
+            { midi: 50, name: "D3", octave: 3, noteIdx: 2, isBlack: false, keyMap: "X" },
+            { midi: 51, name: "D#3", octave: 3, noteIdx: 3, isBlack: true, keyMap: "D" },
+            { midi: 52, name: "E3", octave: 3, noteIdx: 4, isBlack: false, keyMap: "C" },
+            { midi: 53, name: "F3", octave: 3, noteIdx: 5, isBlack: false, keyMap: "V" },
+            { midi: 54, name: "F#3", octave: 3, noteIdx: 6, isBlack: true, keyMap: "G" },
+            { midi: 55, name: "G3", octave: 3, noteIdx: 7, isBlack: false, keyMap: "B" },
+            { midi: 56, name: "G#3", octave: 3, noteIdx: 8, isBlack: true, keyMap: "H" },
+            { midi: 57, name: "A3", octave: 3, noteIdx: 9, isBlack: false, keyMap: "N" },
+            { midi: 58, name: "A#3", octave: 3, noteIdx: 10, isBlack: true, keyMap: "J" },
+            { midi: 59, name: "B3", octave: 3, noteIdx: 11, isBlack: false, keyMap: "M" },
+            
+            // Core Octave 4 (Primary QWERTY keymap mapping)
+            { midi: 60, name: "C4", octave: 4, noteIdx: 0, isBlack: false, keyMap: "A" },
+            { midi: 61, name: "C#4", octave: 4, noteIdx: 1, isBlack: true, keyMap: "W" },
+            { midi: 62, name: "D4", octave: 4, noteIdx: 2, isBlack: false, keyMap: "S" },
+            { midi: 63, name: "D#4", octave: 4, noteIdx: 3, isBlack: true, keyMap: "E" },
+            { midi: 64, name: "E4", octave: 4, noteIdx: 4, isBlack: false, keyMap: "D" },
+            { midi: 65, name: "F4", octave: 4, noteIdx: 5, isBlack: false, keyMap: "F" },
+            { midi: 66, name: "F#4", octave: 4, noteIdx: 6, isBlack: true, keyMap: "T" },
+            { midi: 67, name: "G4", octave: 4, noteIdx: 7, isBlack: false, keyMap: "G" },
+            { midi: 68, name: "G#4", octave: 4, noteIdx: 8, isBlack: true, keyMap: "Y" },
+            { midi: 69, name: "A4", octave: 4, noteIdx: 9, isBlack: false, keyMap: "H" },
+            { midi: 70, name: "A#4", octave: 4, noteIdx: 10, isBlack: true, keyMap: "U" },
+            { midi: 71, name: "B4", octave: 4, noteIdx: 11, isBlack: false, keyMap: "J" },
+
+            // Octave 5 High keys
+            { midi: 72, name: "C5", octave: 5, noteIdx: 0, isBlack: false, keyMap: "K" },
+            { midi: 73, name: "C#5", octave: 5, noteIdx: 1, isBlack: true, keyMap: "O" },
+            { midi: 74, name: "D5", octave: 5, noteIdx: 2, isBlack: false, keyMap: "L" },
+            { midi: 75, name: "D#5", octave: 5, noteIdx: 3, isBlack: true, keyMap: "P" },
+            { midi: 76, name: "E5", octave: 5, noteIdx: 4, isBlack: false, keyMap: ";" }
+        ];
+
+        // QWERTY Key to MIDI Lookup Table
+        const KEY_TO_MIDI = {
+            'a': 60, 'w': 61, 's': 62, 'e': 63, 'd': 64, 'f': 65, 't': 66,
+            'g': 67, 'y': 68, 'h': 69, 'u': 70, 'j': 71, 'k': 72, 'o': 73,
+            'l': 74, 'p': 75, ';': 76
+        };
+
+        // Primary School Music Theory Intervals Table
+        const INTERVAL_MAP = {
+            0: { name: "Unison (P1)", short: "P1", desc: "Same pitch sounded twice." },
+            1: { name: "Minor 2nd (m2)", short: "m2", desc: "1 semitone — Half Step (e.g. Jaws Theme)." },
+            2: { name: "Major 2nd (M2)", short: "M2", desc: "2 semitones — Whole Step (e.g. Do-Re)." },
+            3: { name: "Minor 3rd (m3)", short: "m3", desc: "3 semitones — Sad / Minor sound (e.g. Greensleeves)." },
+            4: { name: "Major 3rd (M3)", short: "M3", desc: "4 semitones — Happy / Major sound (e.g. Oh When the Saints)." },
+            5: { name: "Perfect 4th (P4)", short: "P4", desc: "5 semitones — Clear tone (e.g. Here Comes the Bride)." },
+            6: { name: "Tritone / Diminished 5th (d5)", short: "d5", desc: "6 semitones — Tense / Mysterious sound (The Simpsons)." },
+            7: { name: "Perfect 5th (P5)", short: "P5", desc: "7 semitones — Open & strong (e.g. Star Wars Theme)." },
+            8: { name: "Minor 6th (m6)", short: "m6", desc: "8 semitones — Emotional / Dramatic." },
+            9: { name: "Major 6th (M6)", short: "M6", desc: "9 semitones — Bright interval (e.g. My Bonnie Lies Over the Ocean)." },
+            10: { name: "Minor 7th (m7)", short: "m7", desc: "10 semitones — Smooth blues sound." },
+            11: { name: "Major 7th (M7)", short: "M7", desc: "11 semitones — Sweet, jazzy tension." },
+            12: { name: "Octave (P8)", short: "P8", desc: "12 semitones — 8 Scale steps distance (e.g. Somewhere Over the Rainbow)." }
+        };
+
+        // Scale Intervals Rule Set
+        const SCALE_RULES = {
+            major: [0, 2, 4, 5, 7, 9, 11, 12],
+            natural_minor: [0, 2, 3, 5, 7, 8, 10, 12],
+            harmonic_minor: [0, 2, 3, 5, 7, 8, 11, 12], // Raised 7th
+            melodic_minor_asc: [0, 2, 3, 5, 7, 9, 11, 12], // Raised 6th and 7th
+            melodic_minor_desc: [0, 2, 3, 5, 7, 8, 10, 12], // Natural minor going down
+            pentatonic_major: [0, 2, 4, 7, 9, 12],
+            pentatonic_minor: [0, 3, 5, 7, 10, 12]
+        };
+
+        // Chord Formulas
+        const CHORD_FORMULAS = {
+            major: { name: "Major Triad", steps: [0, 4, 7] },
+            minor: { name: "Minor Triad", steps: [0, 3, 7] },
+            diminished: { name: "Diminished Triad", steps: [0, 3, 6] },
+            augmented: { name: "Augmented Triad", steps: [0, 4, 8] },
+            maj7: { name: "Major 7th", steps: [0, 4, 7, 11] },
+            min7: { name: "Minor 7th", steps: [0, 3, 7, 10] },
+            dom7: { name: "Dominant 7th", steps: [0, 4, 7, 10] }
+        };
+
+        // ==========================================
+        // 2. STATE MANAGEMENT
+        // ==========================================
+        let currentMode = "interval"; // "interval" | "scale" | "chord"
+        const activeKeys = new Set(); // Active pressed MIDI numbers
+        let audioEnabled = true;
+        let scaleDirection = "asc"; // "asc" | "desc"
+        
+        // Web Audio Synthesizer Context
+        let audioCtx = null;
+
+        // ==========================================
+        // 3. WEB AUDIO SYNTHESIZER ENGINE
+        // ==========================================
+        function initAudio() {
+            if (!audioCtx) {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                audioCtx = new AudioContext();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        // Play realistic piano synth tone for a given MIDI pitch
+        function playTone(midiNumber) {
+            if (!audioEnabled) return;
+            initAudio();
+
+            try {
+                // Calculate Frequency from MIDI note: f = 440 * 2^((n-69)/12)
+                const freq = 440 * Math.pow(2, (midiNumber - 69) / 12);
+                
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+
+                // Sound wave formulation for soft piano tone
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+
+                // Quick attack, smooth exponential decay
+                gain.gain.setValueAtTime(0.4, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 1.2);
+
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                osc.start();
+                osc.stop(audioCtx.currentTime + 1.25);
+            } catch (e) {
+                console.error("Audio Playback error:", e);
+            }
+        }
+
+        // ==========================================
+        // 4. UI BUILDER & PIANO RENDERER
+        // ==========================================
+        function renderPiano() {
+            const container = document.getElementById("pianoContainer");
+            container.innerHTML = "";
+
+            const showQwerty = document.getElementById("showKeysToggle").checked;
+            const showSolfege = document.getElementById("showSolfegeToggle").checked;
+
+            // Separate white and black keys to render white keys first as flex layout
+            const whiteKeys = PIANO_KEYS.filter(k => !k.isBlack);
+            const blackKeys = PIANO_KEYS.filter(k => k.isBlack);
+
+            // Render White Keys in standard flow
+            whiteKeys.forEach((key, index) => {
+                const keyEl = document.createElement("div");
+                keyEl.id = `key-${key.midi}`;
+                keyEl.dataset.midi = key.midi;
+                keyEl.dataset.whiteIndex = index;
+                keyEl.className = "white-key relative z-10 w-11 h-48 rounded-b-lg cursor-pointer flex flex-col justify-end items-center pb-3 text-xs font-bold text-slate-700 border-r border-slate-300";
+
+                let labelText = key.name;
+                if (showSolfege) {
+                    labelText = SOLFEGE_NAMES[key.noteIdx];
+                }
+
+                keyEl.innerHTML = `
+                    ${showQwerty ? `<span class="mb-1 text-[10px] px-1 py-0.5 rounded bg-slate-200 text-canvaPurple font-mono shadow-sm">${key.keyMap}</span>` : ''}
+                    <span class="text-slate-600 text-[11px]">${labelText}</span>
+                `;
+
+                bindKeyEvents(keyEl, key.midi);
+                container.appendChild(keyEl);
+            });
+
+            // Render Black Keys absolutely positioned over white keys gap
+            const whiteKeyWidth = 44; // 11 * 4px (w-11)
+            blackKeys.forEach((key) => {
+                const keyEl = document.createElement("div");
+                keyEl.id = `key-${key.midi}`;
+                keyEl.dataset.midi = key.midi;
+
+                const whiteKeysBefore = getWhiteKeysBefore(key.midi);
+                const leftPos = (whiteKeysBefore * whiteKeyWidth) - 16; // Perfectly center black key on seam
+
+                keyEl.className = "black-key absolute z-20 w-8 h-32 rounded-b-md cursor-pointer flex flex-col justify-end items-center pb-2 text-[10px] font-bold text-slate-300";
+                keyEl.style.left = `${leftPos}px`;
+                keyEl.style.top = "0px";
+
+                let labelText = key.name;
+                if (showSolfege) {
+                    labelText = SOLFEGE_NAMES[key.noteIdx];
+                }
+
+                keyEl.innerHTML = `
+                    ${showQwerty ? `<span class="mb-1 text-[10px] px-1 py-0.5 rounded bg-slate-700 text-purple-300 font-mono shadow-sm">${key.keyMap}</span>` : ''}
+                    <span class="text-slate-300 text-[10px]">${labelText}</span>
+                `;
+
+                bindKeyEvents(keyEl, key.midi);
+                container.appendChild(keyEl);
+            });
+
+            // Adjust width of container to match exact width of all white keys
+            container.style.width = `${whiteKeys.length * whiteKeyWidth}px`;
+        }
+
+        function bindKeyEvents(keyEl, midi) {
+            keyEl.addEventListener("mousedown", (e) => {
+                e.preventDefault();
+                triggerNoteOn(midi);
+            });
+            keyEl.addEventListener("mouseup", (e) => {
+                e.preventDefault();
+                triggerNoteOff(midi);
+            });
+            keyEl.addEventListener("mouseleave", () => {
+                if (activeKeys.has(midi)) {
+                    triggerNoteOff(midi);
+                }
+            });
+        }
+
+        // Helper to position black keys relative to white keys
+        function getWhiteKeysBefore(midi) {
+            let count = 0;
+            for (let i = 0; i < PIANO_KEYS.length; i++) {
+                if (PIANO_KEYS[i].midi === midi) break;
+                if (!PIANO_KEYS[i].isBlack) count++;
+            }
+            return count;
+        }
+
+        // ==========================================
+        // 5. EVENT HANDLERS & THEORY LOGIC
+        // ==========================================
+        function triggerNoteOn(midi) {
+            if (!activeKeys.has(midi)) {
+                activeKeys.add(midi);
+                playTone(midi);
+                updateUIState();
+            }
+        }
+
+        function triggerNoteOff(midi) {
+            if (activeKeys.has(midi)) {
+                activeKeys.delete(midi);
+                updateUIState();
+            }
+        }
+
+        // Handle Keyboard Events
+        window.addEventListener("keydown", (e) => {
+            if (e.repeat) return;
+            const keyLower = e.key.toLowerCase();
+            if (KEY_TO_MIDI[keyLower]) {
+                triggerNoteOn(KEY_TO_MIDI[keyLower]);
+            }
+        });
+
+        window.addEventListener("keyup", (e) => {
+            const keyLower = e.key.toLowerCase();
+            if (KEY_TO_MIDI[keyLower]) {
+                triggerNoteOff(KEY_TO_MIDI[keyLower]);
+            }
+        });
+
+        // Update overall UI state and Theory Calculations
+        function updateUIState() {
+            // 1. Reset all visual active/highlight key states
+            document.querySelectorAll(".white-key, .black-key").forEach(el => {
+                el.classList.remove("active", "highlight-root", "highlight-target", "highlight-scale");
+            });
+
+            // Highlight currently pressed physical keys
+            activeKeys.forEach(midi => {
+                const el = document.getElementById(`key-${midi}`);
+                if (el) el.classList.add("active");
+            });
+
+            // Update active notes badges
+            const notesDisplay = document.getElementById("activeNotesDisplay");
+            if (activeKeys.size > 0) {
+                const sortedMidis = Array.from(activeKeys).sort((a,b) => a - b);
+                notesDisplay.innerHTML = sortedMidis.map(m => {
+                    const k = PIANO_KEYS.find(pk => pk.midi === m);
+                    return `<span class="px-2 py-0.5 bg-canvaPurple/30 text-canvaBlue rounded border border-canvaBlue/30 text-xs font-mono">${k ? k.name : m}</span>`;
+                }).join(" ");
+            } else {
+                notesDisplay.innerHTML = `<span class="text-slate-600 text-xs italic">None</span>`;
+            }
+
+            // 2. Perform mode-specific music theory evaluation
+            if (currentMode === "interval") {
+                evaluateIntervalMode();
+            } else if (currentMode === "scale") {
+                evaluateScaleMode();
+            } else if (currentMode === "chord") {
+                evaluateChordMode();
+            }
+        }
+
+        // MODE 1: INTERVAL CALCULATION ENGINE
+        function evaluateIntervalMode() {
+            const svgOverlay = document.getElementById("pianoSvgOverlay");
+            svgOverlay.innerHTML = ""; // Clear SVG arcs
+
+            const midis = Array.from(activeKeys).sort((a, b) => a - b);
+            const primaryDisplay = document.getElementById("primaryDisplay");
+            const secondaryDisplay = document.getElementById("secondaryDisplay");
+            const theoryBadge = document.getElementById("theoryBadge");
+            const semitoneBadge = document.getElementById("semitoneBadge");
+
+            theoryBadge.textContent = "Interval Analysis";
+            semitoneBadge.classList.add("hidden");
+
+            if (midis.length === 0) {
+                primaryDisplay.textContent = "Press 2 keys together on your keyboard";
+                secondaryDisplay.textContent = "Try pressing keys 'A' (C4) and 'G' (G4) simultaneously to hear & see a Perfect 5th.";
+                return;
+            }
+
+            if (midis.length === 1) {
+                const note = PIANO_KEYS.find(k => k.midi === midis[0]);
+                primaryDisplay.textContent = `Single Note: ${note ? note.name : ''}`;
+                secondaryDisplay.textContent = "Press a second note to calculate the harmonic interval between them!";
+                return;
+            }
+
+            if (midis.length === 2) {
+                const note1 = PIANO_KEYS.find(k => k.midi === midis[0]);
+                const note2 = PIANO_KEYS.find(k => k.midi === midis[1]);
+
+                // Calculate semitone distance
+                const semitones = midis[1] - midis[0];
+                const intervalData = INTERVAL_MAP[semitones] || { 
+                    name: `${semitones} Semitones Interval`, 
+                    short: `${semitones}st`, 
+                    desc: "Extended compound interval distance." 
+                };
+
+                // Highlight lower note as Root (Blue) and upper note as Target (Green)
+                const el1 = document.getElementById(`key-${midis[0]}`);
+                const el2 = document.getElementById(`key-${midis[1]}`);
+                if (el1) el1.classList.add("highlight-root");
+                if (el2) el2.classList.add("highlight-target");
+
+                // Update UI Display
+                primaryDisplay.textContent = `${intervalData.name}`;
+                secondaryDisplay.textContent = `${note1.name} → ${note2.name} | ${intervalData.desc}`;
+                
+                semitoneBadge.textContent = `${semitones} Semitone${semitones === 1 ? '' : 's'}`;
+                semitoneBadge.classList.remove("hidden");
+
+                // Draw Connecting Arc in SVG Overlay
+                drawIntervalArc(el1, el2, intervalData.short, semitones);
+            } else {
+                primaryDisplay.textContent = `Chord (${midis.length} Notes Active)`;
+                secondaryDisplay.textContent = "Multiple notes pressed! Switch to 'Chord Mode' or release notes down to 2 for interval analysis.";
+            }
+        }
+
+        // Draw curved SVG line bridging the two notes
+        function drawIntervalArc(el1, el2, label, semitones) {
+            if (!el1 || !el2) return;
+            const container = document.getElementById("pianoContainer");
+            const containerRect = container.getBoundingClientRect();
+            const rect1 = el1.getBoundingClientRect();
+            const rect2 = el2.getBoundingClientRect();
+
+            // Calculate center points relative to piano container
+            const x1 = (rect1.left + rect1.width / 2) - containerRect.left;
+            const x2 = (rect2.left + rect2.width / 2) - containerRect.left;
+            const y = 30; // Top reference position
+
+            const distance = Math.abs(x2 - x1);
+            const arcHeight = Math.min(60, 20 + distance * 0.25);
+
+            const midX = (x1 + x2) / 2;
+            const controlY = y - arcHeight;
+
+            const svgOverlay = document.getElementById("pianoSvgOverlay");
+            svgOverlay.innerHTML = `
+                <path d="M ${x1} ${y} Q ${midX} ${controlY} ${x2} ${y}" 
+                      fill="none" stroke="#00c4cc" stroke-width="3" stroke-dasharray="4 2" />
+                <circle cx="${x1}" cy="${y}" r="5" fill="#3b82f6" />
+                <circle cx="${x2}" cy="${y}" r="5" fill="#22c55e" />
+                <g transform="translate(${midX}, ${controlY - 10})">
+                    <rect x="-35" y="-12" width="70" height="22" rx="6" fill="#1e252b" stroke="#00c4cc" stroke-width="1.5" />
+                    <text x="0" y="3" fill="#ffffff" font-size="11" font-weight="bold" text-anchor="middle" font-family="Inter">${label}</text>
+                </g>
+            `;
+        }
+
+        // MODE 2: SCALES & MELODIC MINOR TRAINER ENGINE
+        function evaluateScaleMode() {
+            document.getElementById("pianoSvgOverlay").innerHTML = "";
+            const rootIdx = parseInt(document.getElementById("rootNoteSelect").value);
+            const scaleType = document.getElementById("scaleTypeSelect").value;
+            
+            const theoryBadge = document.getElementById("theoryBadge");
+            const primaryDisplay = document.getElementById("primaryDisplay");
+            const secondaryDisplay = document.getElementById("secondaryDisplay");
+            const semitoneBadge = document.getElementById("semitoneBadge");
+
+            semitoneBadge.classList.add("hidden");
+
+            // Handle Melodic Minor special logic rule
+            let ruleKey = scaleType;
+            if (scaleType === "melodic_minor") {
+                ruleKey = (scaleDirection === "asc") ? "melodic_minor_asc" : "melodic_minor_desc";
+            }
+
+            const scaleSteps = SCALE_RULES[ruleKey] || SCALE_RULES.major;
+            const rootName = NOTE_NAMES[rootIdx];
+
+            // Calculate matching scale MIDI note positions starting from Octave 4
+            const rootMidi = 60 + rootIdx; // Start from C4 range
+            const scaleMidis = scaleSteps.map(step => rootMidi + step);
+
+            // Highlight piano keys corresponding to the scale
+            scaleMidis.forEach(midi => {
+                const el = document.getElementById(`key-${midi}`);
+                if (el) el.classList.add("highlight-scale");
+            });
+
+            theoryBadge.textContent = "Scale & Melodic Minor Guide";
+            
+            let scaleTitle = `${rootName} ${document.getElementById("scaleTypeSelect").options[document.getElementById("scaleTypeSelect").selectedIndex].text}`;
+            if (scaleType === "melodic_minor") {
+                scaleTitle += ` (${scaleDirection === "asc" ? 'Ascending: Raised 6th & 7th' : 'Descending: Natural Minor'})`;
+            }
+
+            primaryDisplay.textContent = scaleTitle;
+
+            const noteNamesList = scaleMidis.map(m => {
+                const pk = PIANO_KEYS.find(k => k.midi === m);
+                return pk ? pk.name : "";
+            }).join(" - ");
+
+            secondaryDisplay.textContent = `Notes in scale: ${noteNamesList}`;
+        }
+
+        // MODE 3: CHORD BUILDER ENGINE
+        function evaluateChordMode() {
+            document.getElementById("pianoSvgOverlay").innerHTML = "";
+            const rootIdx = parseInt(document.getElementById("rootNoteSelect").value);
+            const rootName = NOTE_NAMES[rootIdx];
+
+            const midis = Array.from(activeKeys).sort((a,b) => a - b);
+            const primaryDisplay = document.getElementById("primaryDisplay");
+            const secondaryDisplay = document.getElementById("secondaryDisplay");
+            const theoryBadge = document.getElementById("theoryBadge");
+
+            theoryBadge.textContent = "Chord Detector";
+
+            if (midis.length < 3) {
+                primaryDisplay.textContent = `Root: ${rootName} Chord Builder`;
+                secondaryDisplay.textContent = "Play 3 or more keys to analyze chord structures, triads, and 7th chords.";
+                return;
+            }
+
+            // Simple chord identification logic
+            const rootMidi = midis[0];
+            const rootNoteName = NOTE_NAMES[rootMidi % 12];
+            const intervals = midis.map(m => m - rootMidi);
+
+            let detectedChord = "Custom/Complex Chord";
+            
+            if (intervals.includes(4) && intervals.includes(7)) detectedChord = `${rootNoteName} Major Triad`;
+            else if (intervals.includes(3) && intervals.includes(7)) detectedChord = `${rootNoteName} Minor Triad`;
+            else if (intervals.includes(3) && intervals.includes(6)) detectedChord = `${rootNoteName} Diminished Triad`;
+            else if (intervals.includes(4) && intervals.includes(8)) detectedChord = `${rootNoteName} Augmented Triad`;
+
+            primaryDisplay.textContent = detectedChord;
+            secondaryDisplay.textContent = `Notes played: ${midis.map(m => NOTE_NAMES[m % 12]).join(" - ")}`;
+        }
+
+        // ==========================================
+        // 6. CANVA SLIDE EXPORT ENGINE
+        // ==========================================
+        function generateCanvaDiagram() {
+            const previewContainer = document.getElementById("exportPreviewContainer");
+            previewContainer.innerHTML = "";
+
+            // Create Canvas element to render visual diagram
+            const canvas = document.createElement("canvas");
+            canvas.width = 600;
+            canvas.height = 200;
+            const ctx = canvas.getContext("2d");
+
+            // Background Canva-style Card
+            ctx.fillStyle = "#0e1318";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Title
+            ctx.fillStyle = "#00c4cc";
+            ctx.font = "bold 18px Inter, sans-serif";
+            ctx.fillText(document.getElementById("primaryDisplay").textContent, 25, 35);
+
+            ctx.fillStyle = "#94a3b8";
+            ctx.font = "12px Inter, sans-serif";
+            ctx.fillText(document.getElementById("secondaryDisplay").textContent, 25, 55);
+
+            // Render mini piano diagram onto canvas
+            const startX = 25;
+            const startY = 75;
+            const keyW = 28;
+            const keyH = 100;
+
+            // Draw 14 white keys
+            for (let i = 0; i < 14; i++) {
+                const x = startX + i * keyW;
+                ctx.fillStyle = "#f8fafc";
+                ctx.fillRect(x, startY, keyW - 2, keyH);
+                ctx.strokeStyle = "#cbd5e1";
+                ctx.strokeRect(x, startY, keyW - 2, keyH);
+            }
+
+            // Draw active notes highlight on mini piano
+            activeKeys.forEach(midi => {
+                const keyObj = PIANO_KEYS.find(k => k.midi === midi);
+                if (keyObj && !keyObj.isBlack) {
+                    const whiteIdx = getWhiteKeysBefore(midi) - getWhiteKeysBefore(60); // relative to C4
+                    if (whiteIdx >= 0 && whiteIdx < 14) {
+                        ctx.fillStyle = "#00c4cc";
+                        ctx.fillRect(startX + whiteIdx * keyW, startY + keyH - 25, keyW - 2, 25);
+                    }
+                }
+            });
+
+            const img = document.createElement("img");
+            img.src = canvas.toDataURL("image/png");
+            img.className = "max-w-full h-auto rounded-lg shadow-md border border-slate-800";
+            previewContainer.appendChild(img);
+
+            document.getElementById("exportType").textContent = document.getElementById("theoryBadge").textContent;
+            document.getElementById("exportModal").classList.remove("hidden");
+        }
+
+        // ==========================================
+        // 7. INITIALIZATION & UI LISTENERS
+        // ==========================================
+        function initApp() {
+            renderPiano();
+
+            // Mode Switching Buttons
+            document.querySelectorAll(".mode-btn").forEach(btn => {
+                btn.addEventListener("click", (e) => {
+                    document.querySelectorAll(".mode-btn").forEach(b => {
+                        b.className = "mode-btn py-1.5 px-2 rounded-md text-xs font-semibold text-center text-slate-400 hover:text-white transition";
+                    });
+                    e.target.className = "mode-btn active py-1.5 px-2 rounded-md text-xs font-semibold text-center transition bg-canvaPurple text-white shadow";
+                    
+                    currentMode = e.target.dataset.mode;
+
+                    // Toggle controls UI
+                    const directionContainer = document.getElementById("directionToggleContainer");
+                    const scaleType = document.getElementById("scaleTypeSelect").value;
+                    if (currentMode === "scale" && scaleType === "melodic_minor") {
+                        directionContainer.classList.remove("hidden");
+                    } else {
+                        directionContainer.classList.add("hidden");
+                    }
+
+                    updateUIState();
+                });
+            });
+
+            // Select Dropdown change listeners
+            document.getElementById("rootNoteSelect").addEventListener("change", updateUIState);
+            document.getElementById("scaleTypeSelect").addEventListener("change", (e) => {
+                const dirContainer = document.getElementById("directionToggleContainer");
+                if (e.target.value === "melodic_minor") {
+                    dirContainer.classList.remove("hidden");
+                } else {
+                    dirContainer.classList.add("hidden");
+                }
+                updateUIState();
+            });
+
+            // Melodic Minor Direction Toggle Buttons
+            document.getElementById("dirAscBtn").addEventListener("click", () => {
+                scaleDirection = "asc";
+                document.getElementById("dirAscBtn").className = "px-2 py-1 bg-canvaBlue text-slate-950 font-bold rounded";
+                document.getElementById("dirDescBtn").className = "px-2 py-1 text-slate-400 hover:text-white rounded";
+                updateUIState();
+            });
+            document.getElementById("dirDescBtn").addEventListener("click", () => {
+                scaleDirection = "desc";
+                document.getElementById("dirDescBtn").className = "px-2 py-1 bg-canvaBlue text-slate-950 font-bold rounded";
+                document.getElementById("dirAscBtn").className = "px-2 py-1 text-slate-400 hover:text-white rounded";
+                updateUIState();
+            });
+
+            // Display Checkbox Toggles
+            document.getElementById("showKeysToggle").addEventListener("change", renderPiano);
+            document.getElementById("showSolfegeToggle").addEventListener("change", renderPiano);
+
+            // Audio Mute Toggle
+            document.getElementById("audioToggleBtn").addEventListener("click", () => {
+                audioEnabled = !audioEnabled;
+                const btn = document.getElementById("audioToggleBtn");
+                btn.innerHTML = audioEnabled ? 
+                    `<i class="fa-solid fa-volume-high text-canvaBlue"></i> <span class="hidden sm:inline">Audio: On</span>` :
+                    `<i class="fa-solid fa-volume-xmark text-red-400"></i> <span class="hidden sm:inline">Audio: Muted</span>`;
+            });
+
+            // Export to Canva Modal Actions
+            document.getElementById("exportBtn").addEventListener("click", generateCanvaDiagram);
+            document.getElementById("closeModalBtn").addEventListener("click", () => {
+                document.getElementById("exportModal").classList.add("hidden");
+            });
+
+            document.getElementById("confirmCanvaInsert").addEventListener("click", () => {
+                document.getElementById("exportModal").classList.add("hidden");
+                showToast("Diagram inserted directly onto active Canva slide!");
+            });
+
+            document.getElementById("downloadPngBtn").addEventListener("click", () => {
+                const img = document.querySelector("#exportPreviewContainer img");
+                if (img) {
+                    const a = document.createElement("a");
+                    a.href = img.src;
+                    a.download = "Canva_Music_Theory_Diagram.png";
+                    a.click();
+                    showToast("PNG downloaded successfully!");
+                }
+            });
+
+            // Initial UI sync
+            updateUIState();
+        }
+
+        // Helper Toast Trigger
+        function showToast(msg) {
+            const toast = document.getElementById("toast");
+            document.getElementById("toastMsg").textContent = msg;
+            toast.classList.remove("translate-y-20", "opacity-0");
+            setTimeout(() => {
+                toast.classList.add("translate-y-20", "opacity-0");
+            }, 3000);
+        }
+
+        // Run application on window load
+        window.onload = initApp;
+    </script>
+</body>
+</html>
