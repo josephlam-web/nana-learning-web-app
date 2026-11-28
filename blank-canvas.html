@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Live Collaborative Whiteboard</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        html, body {
+            width: 100%;
+            height: 100%;
+            background-color: #ffffff;
+            overflow: hidden;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+        canvas {
+            display: block;
+            width: 100vw;
+            height: 100vh;
+            cursor: crosshair;
+            touch-action: none; /* Prevents scrolling when drawing on mobile/tablet */
+        }
+        .controls {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 10px;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 8px 14px;
+            border-radius: 30px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            border: 1px solid #e0e0e0;
+            z-index: 10;
+        }
+        button {
+            background: #ffffff;
+            border: 1px solid #cccccc;
+            border-radius: 20px;
+            padding: 8px 16px;
+            font-size: 14px;
+            font-weight: 500;
+            color: #333333;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        button:hover:not(:disabled) {
+            background: #f0f0f0;
+            border-color: #999999;
+        }
+        button:active:not(:disabled) {
+            transform: scale(0.96);
+        }
+        button:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+        button#resetBtn {
+            color: #d93025;
+            border-color: #f5c2c7;
+        }
+        button#resetBtn:hover:not(:disabled) {
+            background: #ffeef0;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="controls">
+        <button id="undoBtn" disabled>← </button>
+        <button id="redoBtn" disabled> →</button>
+        <button id="resetBtn">Reset</button>
+    </div>
+
+    <canvas id="board"></canvas>
+
+    <!-- Firebase SDKs for Real-Time Cross-Device Sync -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+
+        // =====================================================================
+        // STEP 1: PASTE YOUR FIREBASE CONFIG HERE FOR CROSS-DEVICE SYNC
+        // (Leave as-is to test locally across multiple tabs in the same browser)
+        // =====================================================================
+        const firebaseConfig = {
+            databaseURL: "" // e.g., "https://your-project-default-rtdb.firebaseio.com"
+        };
+
+        const canvas = document.getElementById('board');
+        const ctx = canvas.getContext('2d');
+        const undoBtn = document.getElementById('undoBtn');
+        const redoBtn = document.getElementById('redoBtn');
+        const resetBtn = document.getElementById('resetBtn');
+
+        // State: Array of strokes, and current index for Undo/Redo
+        // Each stroke is an array of normalized points: [{x: 0.5, y: 0.5}, ...]
+        let strokes = [];
+        let step = 0; // Number of active strokes to display
+        let isDrawing = false;
+        let currentStroke = [];
+
+        // Initialize Firebase if URL is provided, otherwise use BroadcastChannel (same-browser tabs)
+        let dbRef = null;
+        const localChannel = new BroadcastChannel('whiteboard_sync');
+
+        if (firebaseConfig.databaseURL) {
+            const app = initializeApp(firebaseConfig);
+            const db = getDatabase(app);
+            dbRef = ref(db, 'whiteboard/state');
+
+            // Listen for remote changes immediately
+            onValue(dbRef, (snapshot) => {
+                const data = snapshot.val();
+                if (data) {
+                    strokes = data.strokes || [];
+                    step = data.step || 0;
+                } else {
+                    strokes = [];
+                    step = 0;
+                }
+                redraw();
+                updateButtons();
+            });
+        } else {
+            // Local tab sync fallback
+            localChannel.onmessage = (event) => {
+                strokes = event.data.strokes;
+                step = event.data.step;
+                redraw();
+                updateButtons();
+            };
+        }
+
+        function syncState() {
+            const state = { strokes, step };
+            if (dbRef) {
+                set(dbRef, state);
+            } else {
+                localChannel.postMessage(state);
+            }
+        }
+
+        // Handle high-DPI displays and window resizing
+        function resizeCanvas() {
+            const dpr = window.devicePixelRatio || 1;
+            canvas.width = window.innerWidth * dpr;
+            canvas.height = window.innerHeight * dpr;
+            ctx.scale(dpr, dpr);
+            redraw();
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        // Get normalized coordinates (0.0 to 1.0) so drawings align across different screen sizes
+        function getCoords(e) {
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+            return {
+                x: clientX / window.innerWidth,
+                y: clientY / window.innerHeight
+            };
+        }
+
+        function drawStroke(points) {
+            if (!points || points.length === 0) return;
+            ctx.beginPath();
+            ctx.strokeStyle = '#000000';
+            ctx.lineWidth = 3;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+
+            const w = window.innerWidth;
+            const h = window.innerHeight;
+
+            ctx.moveTo(points[0].x * w, points[0].y * h);
+            for (let i = 1; i < points.length; i++) {
+                ctx.lineTo(points[i].x * w, points[i].y * h);
+            }
+            // If it's just a single click/dot
+            if (points.length === 1) {
+                ctx.lineTo(points[0].x * w + 0.1, points[0].y * h + 0.1);
+            }
+            ctx.stroke();
+        }
+
+        function redraw() {
+            ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+            for (let i = 0; i < step; i++) {
+                drawStroke(strokes[i]);
+            }
+            if (isDrawing && currentStroke.length > 0) {
+                drawStroke(currentStroke);
+            }
+        }
+
+        function updateButtons() {
+            undoBtn.disabled = step <= 0;
+            redoBtn.disabled = step >= strokes.length;
+        }
+
+        // --- Drawing Event Listeners (Mouse + Touch) ---
+        function startDrawing(e) {
+            if (e.button !== undefined && e.button !== 0) return; // Only left click
+            isDrawing = true;
+            currentStroke = [getCoords(e)];
+            redraw();
+        }
+
+        function moveDrawing(e) {
+            if (!isDrawing) return;
+            const pt = getCoords(e);
+            currentStroke.push(pt);
+            
+            // Draw incrementally for smooth performance
+            const w = window.innerWidth;
+            const h = window.innerHeight;
+            const prev = currentStroke[currentStroke.length - 2];
+            
+            ctx.beginPath();
+            ctx.strokeStyle = '#000000';
+            ctx.lineWidth = 3;
+            ctx.lineCap = 'round';
+            ctx.moveTo(prev.x * w, prev.y * h);
+            ctx.lineTo(pt.x * w, pt.y * h);
+            ctx.stroke();
+
+            // Optional: Stream live stroke points to other devices while dragging
+            if (dbRef) {
+                const liveStrokes = strokes.slice(0, step).concat([currentStroke]);
+                set(dbRef, { strokes: liveStrokes, step: step + 1 });
+            }
+        }
+
+        function stopDrawing() {
+            if (!isDrawing) return;
+            isDrawing = false;
+            
+            // Slice off any undone future strokes if drawing a new line after Undo
+            strokes = strokes.slice(0, step);
+            strokes.push(currentStroke);
+            step = strokes.length;
+            currentStroke = [];
+
+            updateButtons();
+            syncState();
+        }
+
+        canvas.addEventListener('mousedown', startDrawing);
+        canvas.addEventListener('mousemove', moveDrawing);
+        window.addEventListener('mouseup', stopDrawing);
+
+        canvas.addEventListener('touchstart', startDrawing, { passive: false });
+        canvas.addEventListener('touchmove', (e) => { e.preventDefault(); moveDrawing(e); }, { passive: false });
+        window.addEventListener('touchend', stopDrawing);
+
+        // --- Button Controls ---
+        undoBtn.addEventListener('click', () => {
+            if (step > 0) {
+                step--;
+                redraw();
+                updateButtons();
+                syncState();
+            }
+        });
+
+        redoBtn.addEventListener('click', () => {
+            if (step < strokes.length) {
+                step++;
+                redraw();
+                updateButtons();
+                syncState();
+            }
+        });
+
+        resetBtn.addEventListener('click', () => {
+            strokes = [];
+            step = 0;
+            redraw();
+            updateButtons();
+            syncState();
+        });
+    </script>
+</body>
+</html>
